@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>代理式 AI 與組織變革</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          },
+          colors: {
+            mit: {
+              red: '#A31F34',
+              gray: '#8A8B8C',
+              dark: '#1A1A1A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeInUp 0.5s ease-out forwards; }
+    
+    .perspective { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="bg-[#f8f9fa] dark:bg-[#121212] font-sans selection:bg-[#A31F34] selection:text-white dark:selection:bg-[#A31F34] dark:selection:text-white transition-colors duration-300">
+  
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Inline SVG Icons ---
+    const IconCpu = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>;
+    const IconTarget = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>;
+    const IconLayers = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>;
+    const IconTrendingUp = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>;
+    const IconBookOpen = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
+    const IconShield = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>;
+    const IconSliders = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>;
+    const IconUsers = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>;
+    const IconActivity = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>;
+    const IconDollarSign = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>;
+    
+    // Core UI
+    const IconAlertTriangle = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>;
+    const IconCheckCircle = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+    const IconGlobe = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>;
+    const IconChevronRight = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="9 18 15 12 9 6"></polyline></svg>;
+    const IconMenu = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>;
+    const IconX = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
+    const IconMoon = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>;
+    const IconSun = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>;
+    const IconPlay = ({size=24, fill="none", className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>;
+    const IconPause = ({size=24, fill="none", className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>;
+    const IconSquare = ({size=24, fill="none", className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>;
+    const IconChevronUp = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="18 15 12 9 6 15"></polyline></svg>;
+    const IconArrowRight = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>;
+    const IconShuffle = ({size=24, className=""}) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>;
+
+    // --- Bilingual Content Dictionary ---
+    const dict = {
+      zh: {
+        // General UI
+        title: "代理式 AI 與組織變革",
+        subtitle: "以 MIT-PE 課程為標竿的現代企業 AI 轉型知識庫",
+        nav_modules: "學習模組",
+        key_terms: "關鍵重點與詞彙",
+        nav_prev: "上一單元",
+        nav_next: "下一單元",
+        nav_m0: "1. 組織變革與 KSA",
+        nav_m1: "2. 核心底層技術",
+        nav_m2: "3. AI 演進三部曲",
+        nav_m3: "4. 全球發展與趨勢",
+        nav_m4: "5. 產業導入與成本",
+        nav_m5: "6. 標竿：MIT 課程",
+        nav_m6: "7. 動態治理實驗室",
+        nav_analytics: "8. 學習歷程分析",
+        flip_prompt: "點擊翻轉",
+        audio_read: "語音導覽",
+        quiz_title: "模組知識檢定 (隨機抽取 2 題)",
+        submit: "提交答案",
+        retry: "重新測驗",
+        score: "得分",
+        correct: "正確",
+        incorrect: "錯誤",
+        explanation: "深度解析",
+
+        // Analytics Dashboard
+        analytics_title: "學習歷程與成效分析",
+        analytics_desc: "系統化追蹤您在各個知識模組的互動狀況、投入時間與知識吸收率，並可匯出為 CSV 以供企業培訓稽核使用。",
+        analytics_form_title: "填寫基本資料以啟用匯出功能",
+        analytics_group: "組別",
+        analytics_dept: "部門/職稱",
+        analytics_dept_ph: "例：CTO Office",
+        analytics_id: "員工/學員編號",
+        analytics_id_ph: "例：A2026-001",
+        analytics_name: "姓名",
+        analytics_name_ph: "例：Jimmy Lo",
+        analytics_export_csv: "匯出 CSV 歷程記錄",
+        analytics_fill_required: "請填寫完整資訊以解鎖匯出功能",
+        group_options: ["G1", "G2", "G3", "G4", "G5", "G6", "Others"],
+        analytics_total_time: "總學習時間",
+        analytics_total_clicks: "總互動點擊",
+        analytics_overall_acc: "總體測驗答對率",
+        analytics_module: "知識模組",
+        analytics_time: "停留時間",
+        analytics_clicks: "點擊次數",
+        analytics_acc: "答對率",
+        analytics_correct_ans_total: "答對 / 已填答 / 總題數",
+        analytics_no_data: "尚未測驗",
+        analytics_sec: "秒",
+        analytics_times: "次",
+
+        // Module 0: Organization & KSA
+        m0_title: "AI 轉型大局觀：代理式 AI 與組織變革",
+        m0_content: [
+          "在一個被人工智慧迅速重塑的現代商業世界中，數位轉型預計到 2025 年將為全球經濟增加高達 100 兆美元的龐大附加產值。對於現代企業而言，人工智慧早已跨越了單純「提升文書效率」的輔助工具範疇，正式成為推動企業全面變革、重塑商業模式的策略核心。",
+          "我們正在經歷一場從「被動回應的生成式 AI」到「具備自主行動與規劃能力的代理式 AI (Agentic AI)」的典範轉移。代理式 AI 能夠理解總體的商業目標，自主拆解任務、呼叫外部 API 工具（如發送電子郵件、查詢資料庫、執行程式碼），並在遇到錯誤時進行自我修正。這種如同「虛擬員工」般的能力，要求組織內部從決策層到第一線執行者，都必須徹底重塑其能力架構。",
+          "為了因應這場破壞性變革，個人與組織必須重新盤點並建立全新的 KSA（Knowledge 知識、Skills 技能、Attitude 態度）模型。在『知識』層面，員工必須具備 AI 素養，理解底層演算法的邊界、資料隱私法規以及跨領域應用的邏輯；在『技能』層面，則需精通提示工程 (Prompt Engineering)、代理工作流程編排、API 串接與結果審查；而在『態度』層面，擁抱變革的敏捷思維、與 AI 協作而非競爭的心態，以及對「以人為本」倫理觀的堅守，將是決定轉型成敗的關鍵。",
+          "正如麻省理工學院 (MIT) 專家所言：「不懂得駕馭生成式與代理式 AI 的領導者，未來將只能在市場中被動反應，而非主動塑造商業的未來。」這是一場不進則退的生存戰，重新定義 KSA 是每家企業立即需要採取的策略當務之急。"
+        ],
+        m0_stat1: "知識 (Knowledge)",
+        m0_stat1_desc: "理解 AI 的底層邏輯、能力邊界、資料安全法規，以及跨領域應用的商業運作原理。",
+        m0_stat2: "技能 (Skills)",
+        m0_stat2_desc: "具備提示工程、自動化代理工作流編排、API 整合實作，以及精準的 AI 幻覺審查與風險評估能力。",
+        m0_stat3: "態度 (Attitude)",
+        m0_stat3_desc: "擁抱破壞性創新與敏捷迭代，保持終身學習思維，並堅守以人為本的科技倫理與問責觀念。",
+        m0_terms: [
+          { front: "KSA Model", back: "知識 (Knowledge)、技能 (Skills) 與態度 (Attitude) 的總稱。在引入 AI 驅動的組織變革時，這是用來評估與培訓員工轉型準備度的核心系統化架構。" },
+          { front: "Strategic Imperative", back: "策略當務之急。指企業若不立即採取行動（如導入 AI）因應市場變革，將面臨被顛覆或淘汰的極高風險，屬於最高優先級的高管決策。" },
+          { front: "Agentic AI", back: "代理式 AI。有別於被動回答問題的傳統 AI，它具備目標導向，能自主規劃步驟、使用外部工具並執行複雜的跨系統任務。" },
+          { front: "Change Management", back: "變革管理。在組織引入顛覆性科技時，管理員工抗拒心理、調整企業文化與重塑工作流程的系統性方法。" },
+          { front: "AI Literacy", back: "AI 素養。個人理解人工智慧基本原理、應用場景及其局限性與倫理風險的能力，是新時代員工的必備常識。" },
+          { front: "Workflow Orchestration", back: "工作流編排。將多個不同的軟體系統、API 與 AI 代理串聯起來，形成一個無縫、自動化的高效執行流程。" },
+          { front: "Autonomy vs Automation", back: "自主性與自動化的差異。自動化是讓機器執行寫死的固定規則；自主性則是賦予 AI 在未知情境下自行判斷與決策的能力。" },
+          { front: "Human-centric Ethics", back: "以人為本的倫理觀。在開發與部署 AI 系統時，始終將人類的福祉、隱私、公平性與最終決定權放在首位的核心設計原則。" }
+        ],
+        m0_q: [
+          { q: "在 AI 驅動的組織變革中，KSA 架構中的「S (Skills)」主要涵蓋下列何種能力？", opts: ["理解 AI 的資料隱私法規", "從零開發全新的 CPU 硬體架構", "提示工程與代理工作流程的編排能力", "背誦類神經網路的數學公式"], ans: 2, exp: "技能層面強調實務操作與應用，例如撰寫高效的 Prompt、串接 API 與編排自動化工作流，而非純理論記憶或硬體開發。" },
+          { q: "根據世界經濟論壇等機構預估，數位轉型預計到 2025 年將為全球經濟帶來多大規模的附加產值？", opts: ["1 兆美元", "10 兆美元", "100 兆美元", "1000 兆美元"], ans: 2, exp: "總體數據指出，以 AI 為核心的數位轉型預計將在 2025 年為全球經濟貢獻高達 100 兆美元的驚人產值。" },
+          { q: "面對代理式 AI (Agentic AI) 的崛起，員工最應具備哪一種「態度 (Attitude)」？", opts: ["堅拒使用 AI 以保護自己的工作職位", "擁抱變革、持續學習並堅守以人為本的倫理觀", "認為 AI 完美無缺，可完全取代人類的最終決策", "等待技術100%成熟且毫無風險後再開始學習"], ans: 1, exp: "保持敏捷、適應破壞性創新並堅持科技倫理的把關，是員工在 AI 時代成功轉型且不被淘汰不可或缺的心態。" },
+          { q: "為何 AI 被現代高階主管視為企業的「策略當務之急 (Strategic Imperative)」而非單純的 IT 工具？", opts: ["因為 AI 軟體的企業授權費極為昂貴，需財務長親自核准", "因為懂得駕馭 AI 的組織將從根本上重塑商業模式與競爭格局", "因為各國政府立法強制每家公司都必須購買 AI 產品", "因為 AI 可以自動撰寫所有的電腦程式碼"], ans: 1, exp: "AI 具備全面改變企業營運效率、客戶體驗與產業生態的能力，忽視它將帶來致命的競爭劣勢，因此具備高度的策略影響力。" },
+          { q: "KSA 模型中的「K (Knowledge)」在 AI 領域「不」包含以下哪一項？", opts: ["理解 AI 系統的能力邊界與幻覺現象", "認知不同演算法（如 ML 與 DL）的基本差異", "了解資料安全與隱私合規性", "能夠手寫組合語言 (Assembly Language)"], ans: 3, exp: "知識層面要求的是對 AI 技術的廣泛認知與商業邏輯理解，並不要求非技術人員去精通極底層的組合語言編程。" },
+          { q: "傳統軟體自動化 (Automation) 與代理式 AI (Autonomy) 最大的差別為何？", opts: ["自動化只在白天運作，AI 在晚上運作", "自動化依循人類寫死的固定規則執行；代理式 AI 能在目標指引下動態自主決策", "自動化需要網路，AI 不需要", "兩者完全相同，只是行銷話術不同"], ans: 1, exp: "傳統自動化（如 RPA）缺乏隨機應變的「大腦」，而代理式 AI 能針對未知的變數自行規劃路徑與呼叫合適的工具。" },
+          { q: "推動組織 AI 轉型時，企業往往面臨最大的阻礙是什麼？", opts: ["雲端伺服器的儲存空間不足", "顯示卡的耗電量過高", "員工的抗拒心理、既有流程的僵化與缺乏變革管理", "無法連上網際網路"], ans: 2, exp: "技術問題往往容易克服，但「人」的因素（對未知的恐懼、抗拒改變）與僵化的企業文化，才是阻礙轉型最大的鴻溝。" },
+          { q: "「AI 素養 (AI Literacy)」應該是組織內哪一個層級員工的必修課？", opts: ["僅限資訊部門 (IT) 的工程師", "僅限 C-Level 高階主管", "僅限剛入職的基層實習生", "從決策高層到第一線執行者的全體員工"], ans: 3, exp: "AI 正在滲透所有業務職能，全面普及 AI 素養是打造現代敏捷組織、防止資安漏洞與推動全員創新的基礎。" }
+        ],
+
+        // Module 1: ML, DL & Training
+        m1_title: "核心底層：機器學習、深度學習與模型訓練",
+        m1_content: [
+          "要真正掌握 AI 的商業應用與風險控管，領導者與實作者必須先理解其底層技術的運作邏輯。傳統的軟體工程是「基於規則 (Rule-based)」，由人類工程師寫下明確的 if-else 邏輯樹；然而，現代人工智慧則是「基於數據 (Data-driven)」，我們不寫死規則，而是給予系統大量資料與目標，讓機器自行利用統計數學找出隱藏的模式與規律。這就是機器學習 (Machine Learning, ML) 的核心精神。",
+          "在機器學習的廣大領域中，深度學習 (Deep Learning, DL) 帶來了革命性的突破。它利用多層次的「人工神經網路 (Artificial Neural Networks)」來模仿人類大腦的運作方式。這些由權重 (Weights) 與偏差 (Biases) 組成的網路層，特別擅長處理非結構化數據，如高解析度影像、語音辨識與自然語言處理。2017 年 Google 提出的 Transformer 架構，更透過「注意力機制 (Attention Mechanism)」讓模型能理解句子中每個字詞間的上下文關聯，奠定了今日大型語言模型 (LLM) 的基礎。",
+          "一個強大的 AI 模型是如何被打造出來的？這通常分為幾個關鍵階段。首先是「預訓練 (Pre-training)」，需要動用數以萬計的 GPU，讓模型閱讀網路上大量文本，建立對人類語言結構與世界常識的「基礎認知」。這就像是讓一個天才兒童讀完世界上所有的圖書館，但他還不知道如何與人對話。接著是「微調 (Fine-tuning)」，在預訓練模型之上，提供特定領域（如醫療、法律、客服）的高品質問答數據，使其收斂成為某個專業領域的專家。",
+          "最後，為了讓模型變得安全、有禮貌且不具攻擊性，科學家引入了「RLHF (人類回饋增強學習)」。透過人類評分員對 AI 的多種回答進行排名，訓練出一個獎勵模型來引導 AI 的行為，大幅提升了模型的「對齊度 (Alignment)」。此外，企業實務上常使用「RAG (檢索增強生成)」技術，讓 AI 在回答前先去企業內部資料庫搜尋正確的參考文件，這不僅能確保回答具備最新資訊，更能有效降低 AI 「一本正經胡說八道 (幻覺)」的致命風險。"
+        ],
+        m1_stat1: "機器學習 (ML)",
+        m1_stat1_desc: "讓電腦從歷史數據中學習特徵並進行預測，無需明確硬編碼。",
+        m1_stat2: "深度學習 (DL)",
+        m1_stat2_desc: "利用多層人工神經網路處理影像、語音等高複雜度非結構化數據。",
+        m1_stat3: "預訓練 (Pre-training)",
+        m1_stat3_desc: "餵給模型大量網路文本，建立對語言與世界知識的廣泛基礎認知。",
+        m1_terms: [
+          { front: "Neural Networks", back: "人工神經網路。受生物大腦啟發的計算架構，由多層相互連接的節點（神經元）組成，透過調整權重來學習數據特徵。" },
+          { front: "Transformer", back: "變換器架構。一種依賴「注意力機制 (Attention)」的深度學習架構，能有效處理長序列文本，是 ChatGPT 等 LLM 的底層核心。" },
+          { front: "Pre-training", back: "預訓練。模型開發的第一階段，消耗極大算力從大量無標籤數據中學習語言的統計規律與常識。" },
+          { front: "Fine-tuning", back: "微調。在預訓練模型基礎上，使用少量且高品質的標籤數據進行額外訓練，使其適應特定任務或專業領域。" },
+          { front: "RLHF", back: "人類回饋增強學習 (Reinforcement Learning from Human Feedback)。利用人類的偏好排序作為獎勵信號，促使 AI 回答更符合人類價值觀與安全規範。" },
+          { front: "RAG", back: "檢索增強生成 (Retrieval-Augmented Generation)。讓 AI 在生成回答前，先從外部知識庫檢索相關事實，大幅降低幻覺並提升準確度。" },
+          { front: "Hallucination", back: "AI 幻覺。指語言模型在沒有事實根據的情況下，生成看似合理但實際上是虛構或錯誤的資訊。" },
+          { front: "Parameters", back: "模型參數。神經網路中用於存儲學習到知識的數值變數（權重與偏差），參數規模通常與模型的理解能力正相關。" }
+        ],
+        m1_q: [
+          { q: "傳統的軟體工程與現代機器學習 (ML) 在運作邏輯上有何根本差異？", opts: ["前者只能在雲端執行，後者只能在本地電腦執行", "前者由工程師寫定明確的邏輯規則 (Rule-based)，後者則是給定數據讓演算法自動學習模式", "前者處理速度極快，後者因為太聰明所以運算極慢", "兩者完全沒有差異，只是專有名詞不同"], ans: 1, exp: "傳統程式設計需要人類窮舉所有可能的 if-else 邏輯；機器學習則是讓電腦從龐大的數據分佈中自行歸納出預測模型。" },
+          { q: "深度學習 (Deep Learning) 最主要的底層運算架構是什麼？", opts: ["關聯式資料庫 (RDBMS)", "多層次的人工神經網路 (Artificial Neural Networks)", "決策樹演算法 (Decision Trees)", "區塊鏈分散式帳本"], ans: 1, exp: "深度學習透過多個隱藏層的神經網路來處理特徵提取，特別在電腦視覺與自然語言處理領域表現卓越。" },
+          { q: "讓 ChatGPT 等大型語言模型的回應變得更有禮貌、安全且不具攻擊性的關鍵訓練技術為何？", opts: ["增加伺服器的硬碟容量", "調低 CPU 的運算時脈", "人類回饋增強學習 (RLHF)", "將模型的所有程式碼開源"], ans: 2, exp: "RLHF (Reinforcement Learning from Human Feedback) 透過人類對模型回答的排序與評分，極大地提升了模型與人類期望的對齊度 (Alignment)。" },
+          { q: "企業若想讓一個通用的 AI 模型變成能精準回答「公司內部最新財報」的專家，且不希望花費高昂的重新訓練成本，最常使用哪一種架構？", opts: ["從頭開始重新預訓練 (Pre-training) 一個新模型", "直接砸錢買最高階的顯示卡", "隨機刪除模型的神經元記憶", "檢索增強生成 (RAG) 結合向量資料庫"], ans: 3, exp: "RAG 允許模型在回答前先搜尋企業內部的最新文件作為參考，既能提供最新資訊，又能有效避免 AI 產生幻覺，且成本遠低於重新訓練。" },
+          { q: "2017 年由 Google 提出，徹底改變自然語言處理領域，並成為今日所有主流大語言模型 (LLM) 底層基石的架構是？", opts: ["卷積神經網路 (CNN)", "Transformer (變換器) 架構及其注意力機制", "遞迴神經網路 (RNN)", "支援向量機 (SVM)"], ans: 1, exp: "Transformer 架構透過自注意力機制 (Self-Attention) 打破了以往序列處理的瓶頸，使得模型能高效理解長文本的上下文關聯。" },
+          { q: "在模型訓練階段，「預訓練 (Pre-training)」的主要目的為何？", opts: ["讓模型學會回答特定公司的客服問題", "讓模型具備極強的數學計算能力", "透過閱讀大量未標註文本，建立對人類語言結構、文法與世界常識的廣泛基礎認知", "教導模型如何寫出惡意病毒程式"], ans: 2, exp: "預訓練就像是通識教育，它壓縮了人類網際網路上的龐大知識，賦予模型「理解文字」與「生成合理句子」的基礎能力。" },
+          { q: "AI 系統在回答問題時，雖然語氣極為自信，但提供的歷史事件或數據卻是完全虛構的。這種現象在 AI 領域被稱為什麼？", opts: ["系統過熱 (Overheating)", "AI 幻覺 (Hallucination)", "記憶體洩漏 (Memory Leak)", "算力溢出 (Compute Overflow)"], ans: 1, exp: "幻覺 (Hallucination) 是目前生成式 AI 最顯著的風險之一，因為模型的本質是在進行「機率性的文字接龍」，而非檢索絕對的真實資料庫。" },
+          { q: "在大型語言模型中，「參數 (Parameters)」的數量通常代表什麼意義？", opts: ["模型消耗網路頻寬的速度", "模型神經網路中權重與偏差的數量，通常規模越大代表蘊含的知識與推理潛力越高", "模型能夠同時服務的最高用戶人數", "公司研發該模型所花費的美元總數"], ans: 1, exp: "參數是模型在訓練過程中學習到的知識數值化體現，百億甚至千億級別的參數讓模型具備了強大的湧現能力 (Emergent Abilities)。" }
+        ],
+
+        // Module 2: Evolution
+        m2_title: "AI 演進三部曲：生成式、代理式與實體 AI",
+        m2_content: [
+          "人工智慧的演進正在跨越傳統的運算維度。早期的 AI 主要停留在「辨識與分類」階段（例如在大量照片中精準分類貓與狗，或是過濾垃圾郵件）。然而，如今我們已經正式邁入了一個由三大應用型態交織重疊的全新時代：生成式 AI (Generative AI)、代理式 AI (Agentic AI)，以及將數位大腦帶入真實三維世界的實體 AI (Physical/Embodied AI)。理解這三者的進化脈絡與協同作用，是企業規劃未來十年技術策略藍圖的核心基礎。",
+          "第一部曲是「生成式 AI」，這也是目前大眾最為熟悉的領域。這類技術（如 GPT-4、Midjourney、Sora）的核心強項在於「創造與對話」。它們能夠根據人類提供的提示詞 (Prompt)，在幾秒鐘內憑空生成極高水準的文本、精美的圖像、複雜的程式碼或逼真的影片。生成式 AI 就像是擁有無限創意與知識的數位顧問，但它的致命弱點是缺乏「主動性」——它無法自己決定何時該工作，必須依賴人類在迴圈內 (Human-in-the-loop) 不斷下達指令與點擊按鈕，才能產出價值。",
+          "第二部曲迎來了質變：「代理式 AI (Agentic AI)」。科學家們賦予了生成式 AI 規劃與行動的能力。代理系統具備強烈的「目標導向」，當你給予它一個總體任務（例如：幫我研究對手本季財報並產出簡報），它能自主將任務拆解為多個子步驟、自行撰寫搜尋關鍵字、呼叫外部 API 工具（如聯網搜尋、操作 Excel、發送 Email），並在過程中進行自我反思與糾錯。代理式 AI 從被動的「回答者」進化成了能獨立作業的「虛擬數位員工」，極大地釋放了自動化的潛力。",
+          "第三部曲則是將數位智慧具象化的「實體 AI (Physical / Embodied AI)」。當具備強大多模態感知（視覺、聽覺）與複雜邏輯推論能力的 AI 大腦，被安裝到自動化軟體機器人 (RPA)、工業機械手臂、無人機或人形機器人（如波士頓動力）體內時，AI 便跨出了螢幕，開始能在現實的物理環境中進行複雜互動。這三者的結合將徹底顛覆人類的生產方式：生成式 AI 提供理解力，代理式 AI 負責流程規劃，而實體 AI 則在現實世界中執行任務。"
+        ],
+        m2_stat1: "生成式 AI",
+        m2_stat1_desc: "專注於「創造」。根據提示詞生成文本與多媒體，需人類高度介入。",
+        m2_stat2: "代理式 AI",
+        m2_stat2_desc: "專注於「行動」。目標導向，能自主規劃任務並呼叫外部工具完成工作。",
+        m2_stat3: "實體 AI",
+        m2_stat3_desc: "專注於「物理互動」。將 AI 腦結合機器人硬體，操作現實世界物件。",
+        m2_terms: [
+          { front: "Generative AI", back: "生成式 AI。利用深度學習模型從訓練數據中學習模式，以創造出全新的、原創的內容（如文章、藝術圖像、音樂）。" },
+          { front: "Agentic AI", back: "代理式 AI。具備一定程度的自主性，能夠在沒有人類持續干預的情況下，進行環境感知、邏輯規劃並執行連續動作的 AI 系統。" },
+          { front: "Embodied AI", back: "具身智慧/實體 AI。強調智慧系統必須擁有物理實體（如機器人），透過與真實物理世界的直接互動來學習與執行任務。" },
+          { front: "Prompt Engineering", back: "提示工程。一門設計、優化與微調輸入給 AI 系統之文字指令的技術，以引導模型產生最精確、高品質且符合特定格式的輸出。" },
+          { front: "Human-in-the-loop (HITL)", back: "人在迴圈內。一種系統設計模式，指在 AI 決策或執行高風險任務的過程中，仍必須由人類介入進行監督、審核或最終確認。" },
+          { front: "API Calling / Tool Use", back: "工具呼叫。代理式 AI 的關鍵能力，使其不僅能生成文字，還能主動觸發外部軟體介面（如讀取資料庫、發送通知、操作網頁）。" },
+          { front: "Self-Reflection", back: "自我反思。高階 AI 代理在生成初步結果後，能自主檢驗其內容的合理性或程式碼的正確性，並在最終輸出前自動修正錯誤。" },
+          { front: "Multi-modal Perception", back: "多模態感知。AI 系統不再僅限於處理純文字，而是能同時看懂圖片、聽懂語音、理解影片，具備類似人類的綜合感官能力。" }
+        ],
+        m2_q: [
+          { q: "生成式 AI (Generative AI) 的核心強項與主要功能是什麼？", opts: ["精準控制工廠的實體自動化生產線", "根據人類提供的提示詞，瞬間創造出全新的文本、圖像或多媒體內容", "在沒有任何網路的情況下取代傳統資料庫", "自動駕駛汽車的底層防撞系統"], ans: 1, exp: "生成式 AI 的本質是「創造」，透過學習龐大的數據分佈模式，它能組合並生成看似合理且極具創意的全新數位內容。" },
+          { q: "下列哪一項敘述最能精準描述「代理式 AI (Agentic AI)」的突破性特徵？", opts: ["它只能回答選擇題，無法理解複雜長文", "它必須由人類手動點擊每一個按鈕才能進行下一步", "給定一個總體的任務目標後，它能自主拆解步驟、規劃邏輯並呼叫外部軟體工具來完成工作", "它完全不需要任何運算算力即可運行"], ans: 2, exp: "代理式 AI 的最大突破在於「自主行動力 (Autonomy)」，它能將大腦的文字推論轉化為實際的系統操作與流程控制。" },
+          { q: "當具備極強視覺辨識與語言理解能力的 AI 大腦，被安裝到波士頓動力的機器狗或工廠的精密機械臂上時，這屬於何種 AI 的範疇？", opts: ["純文字生成式 AI", "實體 AI (Physical AI / Embodied AI)", "傳統的關聯式資料庫 (RDBMS)", "雲端物件儲存系統 (Cloud Storage)"], ans: 1, exp: "具身智慧 (Embodied AI) 或實體 AI 是指將先進的 AI 演算法與物理硬體結合，使其能感知、理解並實際操作現實的三維世界。" },
+          { q: "在目前的 AI 商業應用中，「Human-in-the-loop (人在迴圈內)」這個設計概念意味著什麼？", opts: ["AI 已經完美無缺，完全不需要人類的任何參與", "人類必須在 AI 的工作流程中進行審核、引導或把關，以防止系統產生幻覺或執行危險決策", "人類被鎖在一個虛擬實境的無限迴圈中被 AI 研究", "AI 系統被賦予了監督與管理人類員工績效的絕對權力"], ans: 1, exp: "由於現階段的 AI 仍可能產生幻覺或偏離商業邏輯，將人類專家保留在決策迴圈內，是確保系統輸出品質與安全合規的必要手段。" },
+          { q: "代理式 AI 在執行任務時，若發現第一版的產出內容有邏輯漏洞或程式碼執行報錯，它能夠自動重新思考並修正。這展現了代理的哪一種關鍵能力？", opts: ["多模態感知 (Multi-modal Perception)", "自我反思與糾錯 (Self-Reflection & Correction)", "機器手臂控制 (Robotic Control)", "硬體降溫 (Hardware Cooling)"], ans: 1, exp: "高階代理系統被設計為具備批判性思維的迴圈，在提交最終結果前，會自行檢驗產出並不斷迭代修正錯誤。" },
+          { q: "「提示工程 (Prompt Engineering)」在生成式 AI 的時代為何變得如此重要？", opts: ["因為它是用來維修電腦硬體的必備技能", "因為精準、具備結構的文字指令，能大幅降低 AI 幻覺，並引導模型產出符合特定商業格式的高品質結果", "因為各國政府規定必須考取此證照才能上網", "因為它可以讓 AI 模型不需要耗費電能"], ans: 1, exp: "AI 模型就像是一個擁有無窮知識但缺乏方向的學者，提示工程就是用最有效的溝通方式，精準提取出我們所需的知識與格式。" },
+          { q: "多模態感知 (Multi-modal) 讓未來的 AI 代理擁有了什麼樣的優勢？", opts: ["讓 AI 只能處理英文與中文兩種語言", "讓 AI 打破純文字的限制，能夠同時看懂圖片、聽懂語音並進行跨媒介的綜合邏輯推論", "讓 AI 可以在多個不同的螢幕上同時顯示相同的文字", "讓 AI 能夠同時被多家不同的科技公司收購"], ans: 1, exp: "多模態使得 AI 擁有類似人類的綜合感官能力，能夠理解複雜的圖表、分析影片內容，並針對語音情緒做出更細膩的回應。" },
+          { q: "如果一家公司只是將 ChatGPT 當作「高級搜尋引擎」來查資料，這主要停留在 AI 演進的哪一個階段？", opts: ["代理式 AI 階段", "實體 AI 階段", "生成式 AI (純對話與輔助) 階段", "無人駕駛汽車階段"], ans: 2, exp: "單純的問答與內容生成，缺乏自主規劃與呼叫外部工具完成一條龍任務的能力，仍屬於基礎的生成式 AI 輔助應用。" }
+        ],
+
+        // Module 3: Trends & Global Landscape
+        m3_title: "全球視野：2025-2026 AI 發展與企業現況",
+        m3_content: [
+          "進入 2025 至 2026 年的全球人工智慧戰場，發展焦點已經從單純追求「模型參數規模的暴力競賽」發生了轉移。雖然基礎模型的天花板（如 GPT 的後續版本、Gemini 的進化）仍持續突破，但產業界真正的注意力與龐大的商業價值，正迅速轉向「代理生態系 (Agentic Ecosystems) 的建立」以及「推論成本 (Inference Costs) 的崩跌」。",
+          "在目前的全球 AI 生態版圖中，呈現出兩股強大的驅動力。第一股力量是由基礎設施與模型巨頭（如微軟/OpenAI、Google、Anthropic、Meta）所主導。他們掌握了最前緣的通用人工智慧 (AGI) 研發技術，並透過龐大的雲端平台 (Azure, AWS, GCP) 提供企業級的 API 運算火力與強大的多模態模型。這些巨頭競相降低 API 呼叫成本，因為代理式 AI 為了完成一個複雜任務，往往需要反覆呼叫模型進行數十次乃至數百次的思考與糾錯。唯有推論成本急遽下降，讓 AI 「思考的代價」趨近於零，企業大規模部署代理機器人才具備真實的商業可行性。",
+          "第二股力量則來自蓬勃發展的開源社群 (Open-Source) 與敏捷的新創企業。以 Meta 的 Llama 系列、法國的 Mistral 為首的強大開源模型，打破了科技巨頭的技術壟斷。開源模型的崛起讓重視資料機密性的大型企業與政府機構，得以在地端 (On-premises) 的封閉伺服器中部署私有 AI，確保敏感數據絕對不外洩。同時，這也催生了「邊緣運算 AI (Edge AI)」與「小型語言模型 (SLM)」的熱潮，讓具備高度針對性的小型模型能直接在智慧型手機、個人電腦或物聯網感測器上離線運行，大幅降低了延遲與雲端傳輸成本。",
+          "在此背景下，「垂直領域 AI (Vertical AI)」成為企業獲利的新顯學。與其追求一個無所不知的通用模型，醫療、法律、金融等產業開始利用高品質的專屬數據，微調出高度專業化的專用代理。這些垂直 AI 在特定任務（如醫療影像輔助診斷、極度複雜的跨國合規審查、高頻交易風險監控）上的表現，往往超越了未經微調的千億參數通用模型。未來企業的競爭力，將取決於誰能最快整合這些廉價的算力、開源的技術架構，以及自身獨有的產業數據護城河。"
+        ],
+        m3_stat1: "基礎巨頭",
+        m3_stat1_desc: "掌握千億參數模型與龐大雲端算力，主導通用 AI 能力邊界。",
+        m3_stat2: "開源與邊緣",
+        m3_stat2_desc: "推動 AI 平民化，實現地端機密部署與低延遲終端運算。",
+        m3_stat3: "垂直專用代理",
+        m3_stat3_desc: "結合產業特有數據，打造在醫療、法律等特定領域效能超越通用的 AI。",
+        m3_terms: [
+          { front: "Inference Cost", back: "推論成本。模型訓練完成後，每次接收用戶輸入並運算出結果所需消耗的算力與電費成本。其急遽下降是代理 AI 普及的關鍵。" },
+          { front: "SLM", back: "小型語言模型 (Small Language Model)。參數規模較小（通常在幾十億以內）的模型，專注於特定任務，運算資源需求低，適合部署於終端設備。" },
+          { front: "Vertical AI", back: "垂直領域 AI。專為特定產業（如金融合規、醫療診斷、晶片設計）深度客製化與微調的 AI 系統，具備無可取代的專業領域知識。" },
+          { front: "Open-Source AI", back: "開源 AI。模型的程式碼與神經網路權重被公開釋出（如 Llama 系列），允許開發者與企業免費下載、修改並部署於自家伺服器中。" },
+          { front: "API Economy", back: "API 經濟。軟體服務之間透過應用程式介面 (API) 互相呼叫與交換數據的商業模式。AI 代理高度依賴串接各種 API 來執行現實任務。" },
+          { front: "Sovereign AI", back: "主權 AI。各國政府或大型機構為了確保資料安全、國家安全與文化對齊，利用本土數據與基礎設施自行訓練與掌控的智慧系統。" },
+          { front: "On-premises Deployment", back: "地端部署/本地部署。將軟體或 AI 模型安裝在企業內部自己擁有的實體伺服器上運行，完全不連線至外部公有雲，以達到最高資安防護。" },
+          { front: "Edge AI", back: "邊緣人工智慧。將 AI 模型從遙遠的雲端資料中心移出，直接部署在靠近資料來源的「邊緣」終端設備（如手機、監視器、工廠機台）上運行。" }
+        ],
+        m3_q: [
+          { q: "在 2025-2026 的 AI 發展趨勢中，開源模型 (如 Meta 的 Llama 系列) 為大型企業與政府帶來了什麼最具吸引力的策略優勢？", opts: ["強制要求使用者必須訂閱昂貴的公有雲服務", "允許企業在地端 (本地私有伺服器) 部署強大的模型，確保頂級商業機密絕對不外洩", "運算成本比商用付費 API 昂貴數百倍", "完全不需要任何硬體 GPU 算力即可憑空運行"], ans: 1, exp: "開源模型最大的商業吸引力在於「絕對的資料控制權」，企業可將強大的 AI 能力引入封閉的安全環境中進行私有數據微調與推論。" },
+          { q: "為何「推論成本 (Inference Cost) 大幅下降」對代理式 AI (Agentic AI) 的大規模普及至關重要？", opts: ["因為代理式 AI 運作時為了解決一個任務，往往需要不斷反覆呼叫模型進行規劃、思考與糾錯，只有成本極低才具備商業可行性", "因為硬體製造商需要虧錢販售晶片來做公益", "因為推論成本與 AI 的智商成反比，越便宜的模型越聰明", "因為這能完全消除系統中的駭客漏洞"], ans: 0, exp: "代理工作流（如 AutoGPT）往往為了解決一個使用者指令，會在後台消耗數十次甚至上百次的 API 呼叫，低廉的運算成本是其落地商業化的先決條件。" },
+          { q: "專注於「醫療影像輔助診斷」或「高頻交易法規合規審查」的 AI 代理，通常被業界歸類為什麼概念？", opts: ["通用人工智慧 (AGI)", "垂直領域 AI (Vertical AI)", "區塊鏈智慧合約 (Smart Contracts)", "量子計算演算法 (Quantum Algorithms)"], ans: 1, exp: "針對特定產業痛點、利用高品質封閉數據深度優化微調的應用被稱為垂直 AI，它們在專精領域的表現與可靠度往往優於未經微調的通用大模型。" },
+          { q: "小型語言模型 (SLM) 在近年來受到高度重視的主要原因為何？", opts: ["因為它們的智商已經全面超越了千億參數的超級大模型", "因為它們佔用資源極少，能夠以極低延遲直接部署在智慧型手機或個人電腦 (邊緣運算) 上離線運行", "因為各國政府立法禁止開發大型模型", "因為它們只能用來生成圖片，無法處理文字"], ans: 1, exp: "SLM (如幾十億參數的模型) 犧牲了廣泛的世界常識，換取了極高的執行效率與極低的硬體門檻，非常適合處理特定任務與保護隱私的終端邊緣部署。" },
+          { q: "「主權 AI (Sovereign AI)」興起的核心動機是什麼？", opts: ["各國政府希望建立一個全球統一的單一 AI 政府", "國家或地區為了確保核心資料不外流至外國科技巨頭手中，並維持系統回答符合本土文化與價值觀所自行建立的 AI", "科技公司為了逃避繳稅所發明的名詞", "為了讓 AI 系統擁有合法的國家公民身分"], ans: 1, exp: "隨著 AI 成為戰略基礎設施，越來越多國家（及大型跨國金融機構）基於資料安全與文化自主性的考量，開始斥資建立自己能完全掌控的本土大模型。" },
+          { q: "在 AI 領域，「地端部署 (On-premises Deployment)」相較於「公有雲 API 呼叫」的最大優點為何？", opts: ["軟體更新速度最快且完全免維護", "能享有微軟或 Google 最新未公開的模型技術", "資料傳輸無需經過外部網際網路，能滿足極端嚴格的資料隱私與資安法規要求 (如軍工或頂級醫療)", "硬體建置成本趨近於零"], ans: 2, exp: "地端部署雖然需要承擔高昂的伺服器硬體採購與維護成本，但對於擁有高度敏感機密的組織而言，將資料留在自家機房是不可妥協的底線。" },
+          { q: "目前的科技巨頭（如 OpenAI, Google）主要憑藉什麼優勢來維持其在 AI 領域的霸主地位？", opts: ["完全免費開放所有的頂級模型程式碼", "掌握極度龐大、動輒數萬張高階 GPU 的雲端算力叢集，以及最前緣的通用基礎模型研發能力", "強迫所有新創公司不得使用 Python 寫程式", "僅專注於開發農業用的小型無人機"], ans: 1, exp: "訓練最頂尖的基礎模型 (Frontier Models) 是一個極度「資本密集」與「算力密集」的遊戲，這構成了科技巨頭難以被輕易跨越的巨大護城河。" },
+          { q: "「API 經濟 (API Economy)」如何賦能代理式 AI？", opts: ["讓 AI 可以自動發行虛擬加密貨幣來賺錢", "代理式 AI 透過串接各式各樣的軟體 API (如 CRM、ERP、Email)，獲得了能真正在數位世界中執行動作的『手腳』", "強迫人類必須學習如何手寫組合語言", "禁止 AI 與任何外部軟體進行連線"], ans: 1, exp: "生成式 AI 只是一個大腦，而豐富且標準化的 API 生態系提供了無數的介面，讓 AI 代理能夠讀取外部數據並對現實系統下達指令。" }
+        ],
+
+        // Module 4: Industry & Costs (NEW)
+        m4_title: "產業導入實務與成本：不同規模的 AI 落地模式",
+        m4_content: [
+          "理解了代理式 AI 的強大潛力後，企業面臨的最實際問題是：「我們該如何導入？又需要花費多少成本？」事實上，AI 轉型並非只有科技巨頭能參與的遊戲。針對不同產業特性（一、二、三級產業）與企業規模（大型企業、中小企業、微型工作室），代理式 AI 的落地模式、所需資源與預期效益皆有截然不同的策略路徑。",
+          "從產業特性來看：在『一級產業 (農林漁牧)』，AI 代理常結合無人機與物聯網感測器，執行精準農業分析、病蟲害預測與自動排程灌溉，重點在於將看天吃飯的物理環境數據化；在『二級產業 (製造與營造)』，代理系統能無縫串接 ERP 系統，自主進行供應鏈風險評估、自動向供應商叫料，並結合視覺 AI 執行 24/7 的高精度產品瑕疵檢測，大幅降低停機損失；而在『三級產業 (服務、零售與金融)』，高度微調的智慧客服代理能以多國語言處理複雜的客訴退換貨流程，金融合規代理則能以人類千倍的速度掃描合約漏洞並生成法務風險報告。",
+          "若以『企業規模』來劃分導入策略與成本：對於『大型企業 (Large Enterprises)』而言，由於擁有龐大的敏感資料與複雜的跨國流程，通常會選擇「私有雲地端部署」結合「客製化開源模型微調 (Fine-tuning)」。他們會建構專屬的 AI 卓越中心 (CoE)，開發能協調跨部門工作的「多代理協作架構 (Multi-Agent)」。這類專案時程通常長達 6-12 個月以上，初期基礎設施與研發成本動輒超過 1,000 萬至數千萬台幣，但能建立極深的技術護城河。",
+          "相較之下，『中小企業 (SMEs)』更適合採用敏捷的「混合雲架構」與「商用 API 串接」。透過導入成熟的企業級 AI 平台（如微軟 Copilot 企業版）或利用 RAG 技術讓通用模型讀取公司知識庫，專注於自動化既有的 CRM 與營運流程。導入時程約 3-6 個月，包含軟體授權與外部顧問輔導的年度成本通常落在 50 萬至 300 萬台幣之間，追求的是快速看見投資報酬率 (ROI)。",
+          "至於『微型企業與個人工作室 (Micro/Solo)』，則應全面擁抱「無程式碼 (No-Code)」與「SaaS 化」的 AI 代理工具（如 Zapier, Dify, 或 ChatGPT Teams）。無需自建伺服器，只需透過拖拉拽的方式，就能讓 AI 自動過濾潛在客戶郵件、生成社群行銷貼文並自動排程發佈。這種模式的導入時間極短，僅需 1-4 週即可上線，且成本極低，通常每月只需花費數千至一萬多台幣的訂閱費，即可獲得等同於聘請多位全職助理的龐大產能。"
+        ],
+        m4_stat1: "大型企業 (Large)",
+        m4_stat1_desc: "私有雲部署與深度客製微調，構建多代理架構。成本極高，具深厚護城河。",
+        m4_stat2: "中小企業 (SMEs)",
+        m4_stat2_desc: "利用商用 API 與 RAG 檢索公司知識庫，快速優化既有營運流程。重視短期 ROI。",
+        m4_stat3: "微型企業 (Micro)",
+        m4_stat3_desc: "採用 No-Code SaaS 工具，低成本快速自動化日常行銷與行政任務。敏捷高效。",
+        m4_terms: [
+          { front: "Primary Industry AI", back: "一級產業 AI 應用。聚焦於農林漁牧業，結合無人機、IoT 與影像辨識，進行產量預測、氣候風險管理與自動化環境控制。" },
+          { front: "Secondary Industry AI", back: "二級產業 AI 應用。聚焦於製造與營造業，核心應用包含工業視覺瑕疵檢測、設備預防性維護與供應鏈智慧排程。" },
+          { front: "Tertiary Industry AI", back: "三級產業 AI 應用。聚焦於服務、金融與零售業，大規模運用自然語言處理技術，提供高階智慧客服、個人化精準行銷與金融合規審計。" },
+          { front: "SaaS Agents", back: "軟體即服務代理。由第三方平台託管並提供的現成 AI 代理功能，企業不需管理底層硬體與模型，只需按月支付訂閱費即可使用。" },
+          { front: "No-Code AI", back: "無程式碼 AI 工具。提供直覺的圖形化介面（拖拉拽），讓完全沒有程式背景的業務人員也能設計並部署自動化 AI 工作流。" },
+          { front: "ROI (Return on Investment)", back: "投資報酬率。衡量企業投入 AI 專案的資金成本與其所帶來的利潤（如節省的工時、增加的營收）之間的財務回報比率。" },
+          { front: "POC (Proof of Concept)", back: "概念驗證。在全面投入巨額資金開發 AI 專案前，先以極小規模的試驗來驗證該 AI 技術在特定商業場景中的可行性與預期效益。" },
+          { front: "CoE (Center of Excellence)", back: "卓越中心。大型企業內部專門設立的跨部門菁英團隊，負責統籌全公司的 AI 策略、技術標準制定與最佳實務推廣。" }
+        ],
+        m4_q: [
+          { q: "在製造業 (二級產業) 中，代理式 AI 與電腦視覺最能帶來巨大商業價值的經典應用場景為何？", opts: ["撰寫大量的廣告行銷文案", "在生產線上進行 24/7 的高精度產品瑕疵檢測與設備預防性維護", "自動為農作物進行灌溉", "處理客戶的退換貨電話投訴"], ans: 1, exp: "製造業導入 AI 最大的價值在於確保生產良率並減少意外停機時間，視覺 AI 與預測代理能完美勝任這些需要高度一致性的疲勞工作。" },
+          { q: "針對資源有限的「微型企業或個人工作室」，哪一種 AI 導入策略最具成本效益且能最快上線？", opts: ["斥資購買數十張伺服器級 GPU 自行訓練大模型", "招募一組頂尖的演算法科學家團隊", "全面擁抱 SaaS 化的無程式碼 (No-Code) AI 工具與自動化平台 (如 Zapier)", "從零開始使用 C++ 撰寫專屬的神經網路"], ans: 2, exp: "微型企業應利用現成的低成本雲端訂閱工具，將日常繁瑣的行政與行銷任務交由自動化工作流處理，以極低的資金槓桿出巨大的時間價值。" },
+          { q: "大型跨國金融機構在導入代理式 AI 時，為了確保極端嚴格的客戶資料不外洩，最傾向採取下列哪一種部署架構？", opts: ["將所有客戶交易資料直接上傳至免費公開的 ChatGPT 網頁版", "利用開源模型進行深度微調，並將其部署在與外部網路隔離的本地私有雲 (地端) 伺服器中", "將伺服器架設在國外的廉價共享主機上", "完全放棄使用任何軟體系統，退回紙本手寫記帳"], ans: 1, exp: "面對金管會等嚴格監管，大型金融企業必須擁有對模型與資料的絕對控制權，因此私有雲地端部署與客製化微調是唯一合規的路徑。" },
+          { q: "中小企業 (SMEs) 在進行 AI 轉型時，為了在風險與效益間取得平衡，通常會追求哪一項核心財務指標的快速實現？", opts: ["全球市佔率第一", "技術論文發表數量", "短期內即可驗證的投資報酬率 (ROI)", "消耗最多的伺服器電力"], ans: 2, exp: "中小企業資金流動性不如科技巨頭，因此導入 AI 時通常不追求開發底層黑科技，而是專注於能解決痛點、快速看見投資回報 (ROI) 的應用場景。" },
+          { q: "在企業推動 AI 專案的初期，為了避免投入巨額資金卻以失敗收場，最標準的流程是先進行什麼活動？", opts: ["立即在全球所有分公司強制同步上線該系統", "進行極小規模的概念驗證 (POC, Proof of Concept) 以測試技術可行性", "直接解雇所有員工", "砸費購買大量的超級電腦硬體"], ans: 1, exp: "概念驗證 (POC) 是控制創新風險的關鍵步驟，透過在受控環境下小規模試跑，企業能以最低成本驗證 AI 技術是否真能解決預期的業務痛點。" },
+          { q: "金融或服務業 (三級產業) 利用 AI 代理自動掃描數以萬計的合約條文並列出法務風險，這項應用的核心優勢是什麼？", opts: ["AI 能改變合約的字體顏色", "AI 掃描合約的速度與不知疲倦的特性遠超人類律師，能以極低成本進行大量初步合規審計", "AI 可以直接代表公司簽署破產聲明", "AI 會把所有的合約自動銷毀"], ans: 1, exp: "在知識密集型的三級產業，AI 代理能發揮其處理大量文本的優勢，作為人類專家的「超級副駕」，大幅提升審計與法務工作的效率。" },
+          { q: "「無程式碼 (No-Code)」AI 工具的興起，對企業內部的哪一個族群影響最為深遠？", opts: ["資深的核心底層架構工程師", "完全不懂寫程式的業務、行銷與營運人員，讓他們也能親手設計自動化 AI 工作流", "負責維修印表機的硬體維修員", "企業的外部競爭對手"], ans: 1, exp: "No-Code 工具打破了技術壁壘，實現了「AI 平民化」，讓最了解業務痛點的第一線非技術人員，能直接成為解決方案的創造者。" },
+          { q: "關於大型企業設立「卓越中心 (CoE)」來推動 AI 轉型的敘述，下列何者正確？", opts: ["它是一個負責採購辦公室文具的行政單位", "它是一個跨部門的菁英組織，負責統籌全公司的 AI 策略、確保資安標準並推廣最佳實務", "它是一個專門用來處罰不學 AI 的員工的機構", "大型企業不需要 CoE，因為每個人都會自然學會 AI"], ans: 1, exp: "為避免各部門各自為政造成資源浪費與資安漏洞，大型企業通常會建立 CoE 來集中管理技術標準、提供培訓並引導組織性的變革。" }
+        ],
+
+        // Module 5: MIT Benchmark P1 & P2 (Merged)
+        m5_title: "標竿：MIT 課程架構與落地策略",
+        m5_content: [
+          "為了讓企業領導者具備世界級的策略視野，本學習指南深度參考了麻省理工學院 (MIT) 專業教育推出的《應用代理式 AI 於組織轉型》高階課程架構。該課程由 MIT 數據空間中心執行總監 Dr. Abel Sanchez 與 Auto-ID 實驗室前主任 Prof. John R. Williams 共同擘劃。這兩位科技巨擘不僅具備深厚的學術影響力（涵蓋物聯網、大數據、百億億次級運算），更擁有協助微軟、福特汽車及美國國防部解決極端複雜系統資安問題的豐富實戰經驗。",
+          "MIT 課程的設計理念極為務實。前半段課程（模組 1 至 4）著重於為高階決策者建立堅不可摧的技術認知基石。學員將釐清單一代理與「多代理協同 (Multi-Agent)」架構的優劣，學習如何將強大的 AI 系統透過 API 無縫接入企業既有的數位生態系中；此外，在面向客戶的客服系統中，特別強調進行「回應微調 (Response-tuning)」以確保 AI 的同理心與品牌形象一致。更關鍵的是，課程直擊技術陰暗面，深入探討深度偽造 (Deepfakes)、提示注入攻擊 (Prompt Injection) 以及 AI 幻覺所帶來的系統性資安風險，教導領導者如何建構強韌的防禦機制。",
+          "然而，偉大的技術若無法跨越「最後一哩路 (The Last Mile)」，就無法產生任何真實的商業價值。因此，MIT 課程的後半段（模組 5 至 8）將焦點全面轉向實務部署與高階策略。課程解析了為何許多創新試驗專案會停滯不前——其核心阻礙往往不是技術，而是缺乏有效的「變革管理 (Change Management)」與員工內部抗拒。為克服此問題，課程提倡採取「Crawl-walk-run (爬-走-跑)」的漸進式導入週期，在初期受控的沙盒環境中進行安全試點，再逐步放寬 AI 的自主權限。",
+          "最後，課程極度重視合規與治理。在全球化的商業環境中，AI 處理數據時必須嚴格遵守歐盟的 GDPR 或美國醫療的 HIPAA 等嚴苛隱私法規，領導者必須學會如何在創新速度與「護欄機制 (Guardrails)」之間取得完美平衡。此外，MIT 強調「超越線上 (Beyond Online)」的協作學習方法論，成功結業的學員不僅能獲得持續教育學分 (CEU)，更能解鎖由全球 155 個國家菁英組成的專屬校友網絡，這是領導企業邁向 AI 未來的強大後盾。"
+        ],
+        m5_stat1: "技術認知與生態整合",
+        m5_stat1_desc: "掌握多代理架構與 API 串接，同時建立防範幻覺與提示注入的堅固資安防線。",
+        m5_stat2: "跨越最後一哩路",
+        m5_stat2_desc: "克服員工內部阻力，利用變革管理與 Crawl-walk-run 策略推動技術全面落地。",
+        m5_stat3: "合規治理與全球社群",
+        m5_stat3_desc: "應對 GDPR 等嚴苛法規建立護欄，並透過 MIT 全球校友網路獲取持續的策略資源。",
+        m5_terms: [
+          { front: "Multi-Agent Architecture", back: "多代理架構。由多個專業化的 AI 代理（例如一個負責檢索資料，一個負責撰寫程式，一個負責嚴格審核）互相協同合作完成複雜任務的強健系統設計。" },
+          { front: "Deepfakes", back: "深度偽造。利用先進 AI 技術生成高度逼真但實為虛假的圖像、音訊或影片，在企業應用中常構成嚴重的身分偽造與公關威脅。" },
+          { front: "Crawl-walk-run Strategy", back: "爬-走-跑策略。企業導入 AI 時的穩健漸進路線：從低風險、高監督的試點專案開始(爬)，確認安全後擴大範圍(走)，最終賦予高度自主權全面部署(跑)。" },
+          { front: "The Last Mile", back: "最後一哩路挑戰。在 AI 專案中，指將實驗室中成功的模型，成功整合進企業既有僵化流程並說服員工實際改變工作習慣的最艱難階段。" },
+          { front: "Guardrails", back: "護欄機制。在 AI 系統部署時設置的硬性或軟性規則限制，防止其輸出有害內容、洩漏機密或執行未經授權的高風險操作（如直接動用公司資金）。" },
+          { front: "GDPR / HIPAA", back: "嚴格法規標準。GDPR 為歐盟的一般資料保護規則，HIPAA 為美國醫療隱私法案。企業 AI 若不慎將受保護的個資用於訓練或輸出，將面臨毀滅性的巨額罰款。" },
+          { front: "Response-Tuning", back: "回應微調。針對特定商業情境（尤其是面向外部消費者的 AI），特別調整系統的語氣、同理心與應答底線，以符合企業品牌形象。" },
+          { front: "Beyond Online", back: "超越線上學習法。MIT 強調打破傳統單向被動看影片的線上學習，引入高互動性的全球社群交流、專家協作與真實專案實作的教育理念。" }
+        ],
+        m5_q: [
+          { q: "在 MIT 課程中強調的「多代理架構 (Multi-Agent Architecture)」具備什麼樣的核心優勢？", opts: ["它能夠讓 AI 模型在完全不需要電力的情況下運行", "透過讓多個專精不同任務的 AI 互相協作、分工與交叉審查，能有效降低單一模型的幻覺並處理極其複雜的業務邏輯", "它能讓軟體的儲存空間縮小 100 倍", "它是一種只允許人類手動輸入程式碼的復古架構"], ans: 1, exp: "單一模型往往容易出錯或偏離主題，多代理架構透過引入「審核者代理」與「執行者代理」的互相制衡，大幅提升了系統的可靠性與輸出品質。" },
+          { q: "在 AI 專案中，許多創新計畫在「實驗室試驗 (Pilot)」階段表現完美，卻在推廣至全公司時遭遇慘敗停滯。這種「最後一哩路」的失敗主因通常是什麼？", opts: ["因為雲端運算平台的伺服器突然全面當機", "因為缺乏變革管理 (Change Management)、遭遇員工對新技術的抗拒心理以及無法與老舊流程融合", "因為 AI 模型在實驗室外會產生嚴重的過敏反應", "因為高階主管覺得 AI 介面不夠漂亮"], ans: 1, exp: "技術落地最大的阻礙往往是「人」。如果員工害怕被取代而抵制使用，或者新工具與既有 KPI 考核制度衝突，再強大的技術也會淪為無效投資。" },
+          { q: "跨國企業在導入 AI 分析歐洲使用者的行為數據時，為了避免毀滅性的巨額罰款，必須嚴格建立護欄以遵守下列哪一項隱私法規？", opts: ["ISO 9001", "HIPAA (健康保險便利和責任法案)", "GDPR (一般資料保護規則)", "CCPA (加州消費者隱私法)"], ans: 2, exp: "GDPR 是歐盟針對資料隱私與保護的極度嚴格法規，企業在訓練 AI 或利用 AI 處理歐洲公民個資時，必須確保擁有絕對的合規性與被遺忘權機制。" },
+          { q: "「Crawl-walk-run (爬-走-跑)」在企業組織導入代理式 AI 時，代表什麼樣的策略意義？", opts: ["要求工程師寫程式的速度必須越來越快", "一種硬體設備從低階買到高階的採購順序", "從低風險、人類嚴密監督的試驗開始，確認安全後再逐步擴大應用範圍與放寬 AI 自主權的漸進式穩健策略", "一種新的神經網路編譯演算法"], ans: 2, exp: "面對破壞性且帶有不可控風險的新技術，這是一種務實且負責的管理策略，確保企業在可承受的試錯範圍內，穩步推進數位轉型。" },
+          { q: "在面向客戶端（如 24 小時線上智慧客服）的應用場景中，哪一項針對 AI 的技術調校特別被課程強調為確保顧客體驗的關鍵？", opts: ["提高伺服器的冷卻風扇轉速", "同理心設定與回應微調 (Response-Tuning)，確保 AI 語氣符合品牌形象且不會激怒客戶", "定時刪除所有的歷史對話紀錄", "強制 AI 只能使用專業艱澀的法律術語回答"], ans: 1, exp: "AI 客服代表了企業的門面。若未經妥善的回應微調，冷冰冰或過於死板的回答不僅無法解決問題，更可能引發嚴重的公關危機。" },
+          { q: "隨著代理式 AI 獲得自主執行任務（如自動發送郵件、讀取資料庫）的權限，企業資安團隊必須首要防範課程中提到的哪種新興攻擊風險？", opts: ["實體伺服器遭到雷擊", "駭客利用提示注入 (Prompt Injection) 攻擊挾持 AI 大腦，迫使其執行惡意指令或洩漏公司機密", "硬碟容量突然變大", "網頁的 CSS 樣式跑版"], ans: 1, exp: "當 AI 具備操作外部工具的「手腳」時，防範惡意使用者透過巧妙設計的對話指令（Prompt Injection）繞過安全防線，成為當今最棘手的資安挑戰。" },
+          { q: "成功完成 MIT 專業教育的該項高階線上課程後，學員可以獲得下列哪項極具長期價值的專屬策略資源？", opts: ["終身免費且無限制地使用 OpenAI 的所有伺服器", "免費獲得一套波士頓動力出產的機器狗裝備", "可申請持續教育學分 (CEU)，並受邀加入匯聚全球 155 國專業菁英的專屬校友 LinkedIn 網路以拓展高階人脈", "獲得免試保送進入 MIT 大學部就讀的資格"], ans: 2, exp: "MIT 專業教育的「超越線上」理念極度強調終身學習與高階社群的價值，提供 CEU 認證以及全球最頂尖的專業人脈網絡作為學員的後盾。" },
+          { q: "Dr. Abel Sanchez 與 Prof. John R. Williams 在 MIT 的背景特質，為這門 AI 轉型課程帶來了什麼樣的獨特視角？", opts: ["他們僅專注於純粹的哲學倫理研究，從不碰觸商業實務", "他們具備將『百億億次級運算』與『大規模物聯網』應用於真實複雜商業場景（如美國國防部、跨國製造業）的極度深厚實戰架構經驗", "他們主要研發針對社群媒體的廣告推播演算法", "他們是專注於生化武器研發的化學家"], ans: 1, exp: "兩位教授皆為長期擔任全球頂尖企業策略顧問的科技實戰派巨擘，確保了課程內容不僅具備學術前瞻性，更禁得起真實世界殘酷商業環境的考驗。" }
+        ],
+
+        // Module 6: Interactive Lab
+        m6_title: "動態治理實驗室：AI 代理風險與治理模擬",
+        m6_content: [
+          "在企業實際導入代理式 AI 時，高階決策者將面臨一個終極的策略矛盾：如何完美平衡「自主權 (Autonomy)」與「治理護欄 (Governance)」？這正是本動態實驗室試圖具象化的核心難題。代理式 AI 的價值在於它能自主思考與行動。當你賦予 AI 極高的自主權，允許它在沒有人類介入的情況下直接審查合約、調動資金或回覆客戶，企業的營運效率與創新速度將獲得指數級的飆升。",
+          "然而，硬幣的另一面是失控的深淵。AI 仍然會產生幻覺，也可能遭受外部的惡意提示注入攻擊。如果在賦予高自主權的同時，缺乏等比例強大的監督防線與護欄機制，系統性風險將急遽飆升，可能導致嚴重的公關災難、機密外洩或鉅額財務損失。這就如同給了一輛超級跑車最強悍的引擎，卻忘了安裝煞車系統，駛入「危險區域」只是時間早晚的問題。",
+          "相反地，若企業文化過度懼怕風險，由合規與法務部門主導了極度嚴苛的治理護欄（例如：要求 AI 的每一句對外發言都必須經過三層人類主管的簽核，或者徹底拔除其 API 聯網權限），這將完全閹割代理式 AI 的自動化潛力。此時，企業雖然身處絕對安全的環境，卻也同時陷入了毫無效率與創新價值的「停滯區域」，白白浪費了高昂的技術投資。",
+          "卓越的 AI 領導力，在於找出圖表中的「最佳甜蜜點 (Optimal Zone)」。這意味著企業必須在追求極致創新速度的同時，透過先進的系統架構來承接風險。例如，利用「語義路由器 (Semantic Routers)」阻擋惡意指令、設定嚴格的 API 呼叫額度 (Rate Limiting)、部署另一個 AI 專門用來即時監控代理的行為異常，並在觸及高風險操作（如鉅額轉帳）時，無縫切換回「人在迴圈內 (Human-in-the-loop)」的人工審核。透過這個模擬器，請嘗試拖拉滑桿，體會這場在創新與控制之間走鋼索的動態賽局。"
+        ],
+        m6_slider_auto: "代理自主權 (Autonomy Level):",
+        m6_slider_gov: "治理與護欄強度 (Governance):",
+        m6_metric_speed: "創新與執行速度:",
+        m6_metric_risk: "系統性風險指數:",
+        m6_metric_status: "專案狀態:",
+        m6_status_opt: "🎯 最佳甜蜜點 (高成長且受控)",
+        m6_status_risk: "⚠️ 危險區域 (極高風險，隨時失控)",
+        m6_status_stag: "🐢 停滯區域 (過度限制，喪失價值)",
+        m6_status_safe: "🛡️ 安全但低效 (適合作為概念驗證)",
+        m6_terms: [
+          { front: "Autonomy", back: "自主權。AI 系統在無需人類不斷下達指令或確認的情況下，自行進行邏輯推演、路徑規劃並呼叫外部工具執行完整任務的權限大小。" },
+          { front: "Governance", back: "治理強度。組織為了確保 AI 安全、合規與符合倫理，所施加的技術限制、流程審核機制以及法規遵循要求的嚴格程度。" },
+          { front: "Optimal Zone", back: "最佳甜蜜點。策略上的完美平衡狀態：賦予 AI 足夠的自由度以實現顛覆性的商業效率，同時擁有堅若磐石的監控防護網來兜底所有潛在風險。" },
+          { front: "Semantic Router", back: "語義路由器。一種智慧型護欄技術，在用戶指令到達核心 AI 前先進行語義分析，若偵測到惡意企圖或敏感話題，立即阻斷或導向安全腳本。" },
+          { front: "Rate Limiting", back: "頻率與額度限制。防止 AI 代理失控的硬性安全機制，例如限制其每分鐘只能發送 10 封郵件，或動用資金的上限為 100 美元。" },
+          { front: "Anomaly Detection", back: "異常行為偵測。利用另一套監控演算法，24 小時即時分析 AI 代理的操作日誌，一旦發現不符合常規商業邏輯的舉動立即觸發警報強制停機。" },
+          { front: "Risk Appetite", back: "風險胃納量。一家企業或其高層願意為了追求潛在的創新與高報酬，而能夠承受之 AI 系統出錯或引發公關危機的最大容忍極限。" },
+          { front: "Fallback Mechanism", back: "降級與備援機制。當 AI 代理遇到無法處理的極端邊角案例 (Edge Cases) 或信心度過低時，能安全地將控制權平滑交接回人類專家的標準作業流程。" }
+        ],
+        m6_q: [
+          { q: "在模擬器中，如果將「代理自主權」拉到最高，但將「治理強度」設為最低，會使企業陷入什麼樣的狀態？", opts: ["進入完美發揮 AI 潛力的最佳甜蜜點", "創新與執行速度極高，但陷入極度危險區域，隨時可能引發毀滅性的資安災難或公關危機", "系統因為沒有人類指令會自動進入休眠狀態", "毫無任何風險，這是最推薦的設定"], ans: 1, exp: "高自主權配上低治理，就像給了超級跑車最強的引擎卻完全拔掉煞車，不受控的 AI 代理將對企業帶來不可預測的巨大業務風險。" },
+          { q: "若企業文化過度懼怕風險，法務部門將「治理護欄」設到最嚴苛的頂點，並將「代理自主權」限制到極低，會產生什麼真實的商業後果？", opts: ["達成投資報酬率 (ROI) 最大化", "完美發揮 AI 所有潛力，同時保證百分之百安全", "陷入停滯區域，完全喪失 AI 帶來的自動化效率價值，將巨額技術投資浪費為極其難用的文書軟體", "引發嚴重的駭客遠端入侵"], ans: 2, exp: "過度嚴苛的流程限制（例如要求 AI 生成的每一句日常文案都要經過三層主管簽核才能發佈）會徹底抵消技術的速度優勢，淪為無效投資。" },
+          { q: "卓越的高階主管在規劃長期 AI 發展路線圖時，應該致力追求模擬器中的哪一種最終狀態？", opts: ["永遠停留在絕對安全但毫無效率的狀態即可", "無條件追求最高的執行速度，徹底忽視所有潛在風險", "在賦予系統高度自主權以釋放產能的同時，建立等比例強大且智慧的治理護欄，達到創新與受控的最佳甜蜜點", "完全禁止組織內任何員工使用 AI"], ans: 2, exp: "卓越的技術管理策略並非逃避風險，而是在追求極致創新與效率的同時，透過強大且不具干擾性的系統架構與監控機制來穩穩承接伴隨而來的風險。" },
+          { q: "在「Crawl-walk-run (爬-走-跑)」的策略初期 (Crawl / 概念驗證階段)，專案狀態最可能、且最應該處於圖表的哪個區域？", opts: ["危險區域 (高自主低治理)", "停滯區域 (喪失所有價值)", "最佳甜蜜點", "安全但低效 (限制自主權，施加高強度人類治理)"], ans: 3, exp: "在初期概念驗證 (POC) 階段，企業對於 AI 的極限尚不熟悉，因此通常會施加最嚴格的人工監控並極度限制 AI 操作權限，確保安全運作後，才會逐漸放寬自主權進入下一階段。" },
+          { q: "設定「語義路由器 (Semantic Router)」作為治理護欄的一環，其主要作用是什麼？", opts: ["增加 AI 回答問題時的運算延遲，讓使用者覺得 AI 在深思熟慮", "在用戶指令觸發核心高風險 AI 前進行攔截與語義分析，若發現惡意攻擊或敏感詞彙即進行阻斷，防止系統被挾持", "將網路速度提升至 5G 頻寬", "強制 AI 將所有文字翻譯成法文"], ans: 1, exp: "語義路由器是一道極為有效的第一線軟體護欄，它能如同防火牆般在千分之一秒內過濾掉危險或違規的提示注入攻擊。" },
+          { q: "當 AI 代理被賦予「操作公司財務帳戶」的高風險權限時，下列哪一種治理機制作為「硬性護欄」最為關鍵且有效？", opts: ["要求 AI 在轉帳前念一段宣誓詞", "設定嚴格的頻率與額度限制 (Rate Limiting)，例如單筆交易絕對不得超過 50 美元，超出則立刻凍結並呼叫人類審核", "讓 AI 自己決定今天的匯率", "把伺服器機房的冷氣溫度調低"], ans: 1, exp: "面對涉及真實資金的高風險場景，無法被軟體邏輯繞過的硬性額度限制與人類介入觸發點，是兜底最糟糕狀況（如系統崩潰或遭駭）的最後防線。" },
+          { q: "「降級與備援機制 (Fallback Mechanism)」在追求高度自主權的 AI 架構中扮演什麼角色？", opts: ["讓 AI 可以反過來開除表現不好的員工", "當 AI 代理遇到未曾見過的極端異常狀況 (Edge Cases) 而無法確信決策時，能安全、平滑地將控制權轉交回人類專家處理", "自動將電腦關機以節省電費", "讓 AI 播放音樂安撫客戶"], ans: 1, exp: "完美的系統必須承認 AI 會有不知道怎麼辦的時候。一個成熟的降級機制能確保流程中斷時不會造成災難，而是優雅地尋求人類的智慧支援。" },
+          { q: "如果一家企業在圖表中處於「最佳甜蜜點」，這代表這家企業的 AI 文化具備什麼特徵？", opts: ["充滿恐懼，所有人都不敢嘗試新事物", "盲目樂觀，將所有公司最高機密都直接交由開源 AI 處理", "具備高度的 AI 素養，懂得利用自動化技術釋放勞動力，並同時擁有完善的資安稽核與倫理問責制度", "完全依賴單一一家外部雲端廠商"], ans: 2, exp: "最佳甜蜜點不僅是技術參數的完美設定，更反映了該企業在組織文化上已成熟地融合了破壞性創新與嚴謹的風險管理精神。" }
+        ],
+
+        // Footer
+        date: "Version 2026.03.06",
+        copyright: "All rights reserved.",
+        architect: "Architect: Prof. Shihmin Lo"
+      },
+      en: {
+        title: "Agentic AI & Org Transformation",
+        subtitle: "Benchmarked against MIT-PE curriculum",
+        nav_modules: "Modules",
+        key_terms: "Key Takeaways & Terms",
+        nav_prev: "Prev",
+        nav_next: "Next",
+        nav_m0: "1. Org Change & KSA",
+        nav_m1: "2. Core Tech: ML & DL",
+        nav_m2: "3. AI Evolution",
+        nav_m3: "4. Global Trends",
+        nav_m4: "5. Industry & Costs",
+        nav_m5: "6. MIT Benchmark",
+        nav_m6: "7. Dynamic Risk Lab",
+        nav_analytics: "8. Learning Analytics",
+        flip_prompt: "Click to Flip",
+        audio_read: "Audio Guide",
+        quiz_title: "Module Knowledge Check (Random 2)",
+        submit: "Submit",
+        retry: "Retry",
+        score: "Score",
+        correct: "Correct",
+        incorrect: "Incorrect",
+        explanation: "Deep Dive Analysis",
+        
+        analytics_title: "Learning Analytics & Performance",
+        analytics_desc: "Systematically track your engagement, time spent, and knowledge retention across modules. Export capabilities available for corporate training audits.",
+        analytics_form_title: "Enter details to enable CSV export",
+        analytics_group: "Group",
+        analytics_dept: "Dept/Role",
+        analytics_dept_ph: "e.g., CTO Office",
+        analytics_id: "ID",
+        analytics_id_ph: "e.g., A2026-001",
+        analytics_name: "Name",
+        analytics_name_ph: "e.g., Jimmy Lo",
+        analytics_export_csv: "Export CSV Data",
+        analytics_fill_required: "Please fill all fields to unlock export",
+        group_options: ["G1", "G2", "G3", "G4", "G5", "G6", "Others"],
+        analytics_total_time: "Total Time",
+        analytics_total_clicks: "Total Clicks",
+        analytics_overall_acc: "Overall Accuracy",
+        analytics_module: "Knowledge Module",
+        analytics_time: "Time",
+        analytics_clicks: "Clicks",
+        analytics_acc: "Accuracy",
+        analytics_correct_ans_total: "Correct / Total",
+        analytics_no_data: "No data",
+        analytics_sec: "s",
+        analytics_times: "clicks",
+
+        // Module 0 EN
+        m0_title: "The Big Picture: Agentic AI & Org Transformation",
+        m0_content: [
+          "In a business world rapidly reshaped by artificial intelligence, digital transformation is projected to add a staggering $100 trillion to the global economy by 2025. For modern enterprises, AI has long surpassed its role as a mere 'efficiency tool' for typing; it has officially become the strategic core driving comprehensive corporate transformation and reshaping business models.",
+          "We are witnessing a paradigm shift from 'reactive Generative AI' to 'proactive Agentic AI'. Agentic AI understands macro business goals, autonomously breaks down tasks, calls external API tools (like sending emails, querying databases, or executing code), and self-corrects when encountering errors. This 'virtual employee' capability demands a complete overhaul of organizational competencies, from the executive boardroom to front-line operators.",
+          "To survive this disruptive shift, organizations must redefine their KSA (Knowledge, Skills, Attitude) models. For 'Knowledge', employees need AI literacy, understanding algorithmic boundaries, data privacy laws, and cross-disciplinary logic. For 'Skills', mastering prompt engineering, workflow orchestration, API integration, and hallucination auditing is non-negotiable. Finally, 'Attitude' requires an agile mindset embracing disruption, a collaborative rather than competitive approach to AI, and a steadfast commitment to human-centric ethics.",
+          "As experts from MIT emphasize: 'Leaders who fail to harness Generative and Agentic AI will only be able to react passively to the market, rather than proactively shape the future of business.' This is a battle for survival where standing still means falling behind; redefining the KSA model is a strategic imperative that every enterprise must act upon immediately."
+        ],
+        m0_stat1: "Knowledge (K)",
+        m0_stat1_desc: "Understanding AI boundaries, system logic, data privacy, and cross-domain business applications.",
+        m0_stat2: "Skills (S)",
+        m0_stat2_desc: "Mastering prompt engineering, agentic workflow orchestration, and strict risk assessment.",
+        m0_stat3: "Attitude (A)",
+        m0_stat3_desc: "Embracing agile disruption, lifelong learning, and human-centric technological ethics.",
+        m0_terms: [
+          { front: "KSA Model", back: "Knowledge, Skills, and Attitude. A systematic framework used to assess and train workforce readiness when introducing AI-driven organizational changes." },
+          { front: "Strategic Imperative", back: "A top-priority executive decision. Failing to adopt AI immediately puts the enterprise at extreme risk of being disrupted or entirely eliminated from the market." },
+          { front: "Agentic AI", back: "Unlike traditional AI that passively answers, it is goal-oriented, capable of planning steps, using external tools, and executing complex workflows autonomously." },
+          { front: "Change Management", back: "A systematic approach to handling employee resistance, adjusting corporate culture, and reshaping workflows when introducing disruptive technologies." },
+          { front: "AI Literacy", back: "The fundamental ability to understand basic AI principles, use cases, limitations, and ethical risks—an essential requirement for the modern workforce." },
+          { front: "Workflow Orchestration", back: "The process of seamlessly connecting multiple software systems, APIs, and AI agents into a highly efficient, automated execution pipeline." },
+          { front: "Autonomy vs Automation", back: "Automation follows hard-coded rules; autonomy grants AI the capability to make dynamic judgments and decisions in unknown scenarios." },
+          { front: "Human-centric Ethics", back: "The core design principle ensuring that human welfare, privacy, fairness, and final decision-making authority remain paramount in AI deployment." }
+        ],
+        m0_q: [
+          { q: "What does 'S (Skills)' in the KSA framework primarily focus on during AI-driven organizational change?", opts: ["Understanding AI data privacy laws", "Developing entirely new CPU hardware architectures from scratch", "Prompt engineering and the ability to orchestrate agentic workflows", "Memorizing the mathematical formulas of neural networks"], ans: 2, exp: "The Skills aspect emphasizes practical applications like writing effective prompts and connecting APIs, rather than theoretical memorization or hardware engineering." },
+          { q: "What is the projected economic value added by digital transformation to the global economy by 2025?", opts: ["$1 Trillion", "$10 Trillion", "$100 Trillion", "$1000 Trillion"], ans: 2, exp: "Macroeconomic data projects that AI-driven digital transformation will contribute a massive $100 trillion to the global economy by 2025." },
+          { q: "What 'Attitude' is essential for employees facing the rise of Agentic AI?", opts: ["Refusing to use AI to protect their job positions", "Embracing change, continuous learning, and adhering to human-centric ethics", "Believing AI is flawless and should replace all human decision-making", "Waiting until the technology is 100% perfect with zero risks before learning"], ans: 1, exp: "Maintaining agility, adapting to disruptive innovation, and gatekeeping technological ethics are crucial mindsets for employees to thrive in the AI era." },
+          { q: "Why is AI viewed by modern executives as a 'Strategic Imperative' rather than just a simple IT tool?", opts: ["Because AI software licenses are extremely expensive and require CFO approval", "Because organizations that harness AI will fundamentally reshape business models and competitive landscapes", "Because governments mandate every company to purchase AI products", "Because AI can automatically write all computer code flawlessly"], ans: 1, exp: "AI has the power to radically alter operational efficiency, customer experience, and industry ecosystems. Ignoring it yields fatal competitive disadvantages." },
+          { q: "Which of the following is NOT included in the 'K (Knowledge)' aspect of the KSA model for AI?", opts: ["Understanding the capability boundaries and hallucination phenomena of AI systems", "Recognizing the basic differences between algorithms like ML and DL", "Understanding data security and privacy compliance", "Being able to write code manually in Assembly Language"], ans: 3, exp: "The Knowledge layer requires broad technical awareness and business logic, not mastery of low-level assembly programming for non-technical staff." },
+          { q: "What is the primary difference between traditional software Automation and Agentic AI (Autonomy)?", opts: ["Automation works only during the day; AI works at night", "Automation follows strict, hard-coded human rules; Agentic AI can dynamically plan and make decisions guided by a goal", "Automation requires the internet; AI does not", "They are exactly the same; it's just marketing jargon"], ans: 1, exp: "Traditional automation (like RPA) lacks a dynamic 'brain'. Agentic AI can plan paths and call appropriate tools when faced with unknown variables." },
+          { q: "What is often the biggest hurdle when an enterprise pushes for AI transformation?", opts: ["Lack of storage space on cloud servers", "Excessive power consumption by graphics cards", "Employee resistance, rigid existing processes, and a lack of Change Management", "Inability to connect to the internet"], ans: 2, exp: "Technical issues are usually solvable, but 'human' factors—fear of the unknown and rigid corporate cultures—are the deepest chasms blocking transformation." },
+          { q: "At what organizational level should 'AI Literacy' be a mandatory requirement?", opts: ["Only for IT department engineers", "Only for C-Level executives", "Only for newly hired entry-level interns", "For all employees, from top decision-makers to front-line operators"], ans: 3, exp: "AI permeates all business functions. Universal AI literacy is fundamental to building a modern agile organization, preventing security flaws, and driving company-wide innovation." }
+        ],
+
+        // Module 1 EN
+        m1_title: "Core Foundation: ML, DL & Model Training",
+        m1_content: [
+          "To truly master the commercial application and risk management of AI, leaders and practitioners must first understand the operational logic of its underlying technologies. Traditional software engineering is 'rule-based', where human engineers write explicit if-else logic trees. However, modern artificial intelligence is 'data-driven'. We don't hard-code rules; instead, we provide the system with massive amounts of data and an objective, letting the machine use statistical math to autonomously discover hidden patterns. This is the core ethos of Machine Learning (ML).",
+          "Within the vast field of machine learning, Deep Learning (DL) brought revolutionary breakthroughs. It utilizes multi-layered 'Artificial Neural Networks' to mimic the way the human brain operates. These networks, composed of weights and biases, excel at processing highly complex unstructured data like high-resolution images, voice recognition, and natural language. In 2017, Google introduced the Transformer architecture, which uses an 'Attention Mechanism' allowing the model to understand the contextual relationships between every word in a sentence, laying the absolute foundation for today's Large Language Models (LLMs).",
+          "How is a powerful AI model built? It typically involves several key stages. The first is 'Pre-training', which requires tens of thousands of GPUs and consumes trillions of text tokens from the internet to build a broad 'foundational cognition' of human language structure and world facts. Imagine a genius child reading every library in the world, yet not knowing how to converse properly. Next comes 'Fine-tuning', where the pre-trained model is trained on high-quality, domain-specific Q&A data (e.g., medical, legal, customer service), converging it into an expert in a specific field.",
+          "Finally, to make the model safe, polite, and non-offensive, scientists introduce 'RLHF (Reinforcement Learning from Human Feedback)'. Human evaluators rank various AI responses, training a reward model that guides the AI's behavior, vastly improving its 'Alignment'. Furthermore, in enterprise practice, 'RAG (Retrieval-Augmented Generation)' is heavily utilized. It forces the AI to search the company's internal databases for accurate reference documents before answering. This ensures up-to-date information and effectively mitigates the fatal risk of AI 'hallucinating'—confidently spouting nonsense."
+        ],
+        m1_stat1: "Machine Learning (ML)",
+        m1_stat1_desc: "Allows computers to learn features from historical data and make predictions without explicit hard-coding.",
+        m1_stat2: "Deep Learning (DL)",
+        m1_stat2_desc: "Uses multi-layer neural networks to process highly complex unstructured data like images and audio.",
+        m1_stat3: "Pre-training",
+        m1_stat3_desc: "Feeds massive web texts to build a broad foundational cognition of language and world knowledge.",
+        m1_terms: [
+          { front: "Neural Networks", back: "Biologically inspired computational architectures consisting of interconnected layers of nodes (neurons) that learn data features by adjusting mathematical weights." },
+          { front: "Transformer", back: "A deep learning architecture reliant on the 'Attention' mechanism. It efficiently processes long text sequences and is the core of LLMs like ChatGPT." },
+          { front: "Pre-training", back: "The first stage of model development, consuming massive compute power to learn statistical language patterns and facts from vast unlabelled datasets." },
+          { front: "Fine-tuning", back: "Using small, highly curated, labeled datasets to additionally train a pre-trained model, adapting it perfectly to a specific task or professional domain." },
+          { front: "RLHF", back: "Reinforcement Learning from Human Feedback. Uses human preference rankings as a reward signal to align AI answers with human values and safety norms." },
+          { front: "RAG", back: "Retrieval-Augmented Generation. Forces AI to search an external knowledge base before generating answers, significantly reducing hallucinations and increasing accuracy." },
+          { front: "Hallucination", back: "When a language model confidently generates information that seems plausible but is entirely fabricated or factually incorrect." },
+          { front: "Parameters", back: "Numerical variables (weights/biases) within a neural network storing learned knowledge. Larger parameter counts generally indicate higher reasoning potential." }
+        ],
+        m1_q: [
+          { q: "What is the fundamental difference between traditional software engineering and modern Machine Learning (ML)?", opts: ["Traditional runs only on the cloud, ML only locally", "Traditional relies on explicit human-coded rule trees, while ML automatically learns patterns from given data", "Traditional is very fast, ML is extremely slow because it's too smart", "There is no difference; it's just terminology"], ans: 1, exp: "Traditional programming requires humans to exhaust all 'if-else' logic; ML lets computers deduce predictive models directly from massive data distributions." },
+          { q: "What is the primary underlying computational architecture of Deep Learning?", opts: ["Relational Database Management Systems (RDBMS)", "Multi-layered Artificial Neural Networks", "Decision Tree Algorithms", "Blockchain distributed ledgers"], ans: 1, exp: "Deep learning relies on multiple hidden layers of neural networks to extract features, excelling particularly in computer vision and NLP." },
+          { q: "What key training technique makes LLMs like ChatGPT polite, safe, and non-offensive?", opts: ["Increasing server hard drive capacity", "Lowering CPU clock speeds", "Reinforcement Learning from Human Feedback (RLHF)", "Open-sourcing all model code"], ans: 2, exp: "RLHF uses human rankings and scoring of model outputs to vastly improve the model's alignment with human expectations and safety standards." },
+          { q: "If an enterprise wants a generic AI to accurately answer questions based on the 'latest internal financial reports' without expensive retraining, what architecture is best?", opts: ["Pre-train a completely new model from scratch", "Throw money at buying the highest-end graphics cards", "Randomly delete neurons from the model's memory", "Retrieval-Augmented Generation (RAG) combined with vector databases"], ans: 3, exp: "RAG allows the model to search internal documents first before answering, ensuring up-to-date facts and preventing hallucinations at a fraction of the cost of retraining." },
+          { q: "Which architecture, introduced by Google in 2017, revolutionized NLP and became the foundation for today's Large Language Models (LLMs)?", opts: ["Convolutional Neural Networks (CNN)", "The Transformer architecture and its Attention mechanism", "Recurrent Neural Networks (RNN)", "Support Vector Machines (SVM)"], ans: 1, exp: "The Transformer broke the bottlenecks of sequential processing via 'Self-Attention', allowing models to highly efficiently understand contextual relationships in long texts." },
+          { q: "What is the main purpose of the 'Pre-training' phase in model development?", opts: ["To teach the model how to answer specific company customer service queries", "To give the model extreme mathematical calculation abilities", "To build a broad foundational cognition of language structure, grammar, and world facts by reading massive unlabelled text", "To teach the model how to write malicious viruses"], ans: 2, exp: "Pre-training is like a general education; it compresses vast human knowledge from the internet, giving the model the basic ability to understand and generate plausible text." },
+          { q: "When an AI confidently provides historical facts or data that are entirely fabricated, this phenomenon is known in the industry as what?", opts: ["System Overheating", "AI Hallucination", "Memory Leak", "Compute Overflow"], ans: 1, exp: "Hallucination is currently one of the most significant risks in Generative AI, as models inherently play a game of 'probabilistic word association' rather than querying an absolute truth database." },
+          { q: "In Large Language Models, what does the number of 'Parameters' generally signify?", opts: ["How fast the model consumes network bandwidth", "The number of weights and biases in the neural network; larger scale usually means higher knowledge and reasoning potential", "The maximum number of simultaneous users the model can serve", "The total amount of dollars the company spent researching the model"], ans: 1, exp: "Parameters represent the numerical storage of learned knowledge. Models with tens or hundreds of billions of parameters exhibit powerful 'emergent abilities'." }
+        ],
+
+        // Module 2 EN
+        m2_title: "AI Evolution: Generative, Agentic & Physical",
+        m2_content: [
+          "The evolution of artificial intelligence is traversing traditional computational dimensions. Early AI was stuck in the 'recognition and classification' phase (e.g., accurately classifying cats vs. dogs in photos, or filtering spam). Today, however, we have officially entered a new era woven from three major application paradigms: Generative AI, Agentic AI, and Physical (Embodied) AI. Understanding the evolutionary trajectory and synergy of these three is the core foundation for enterprises mapping out their technology strategy for the next decade.",
+          "The first phase is 'Generative AI', which is currently the most familiar to the public. The core strength of these technologies (like GPT-4, Midjourney, Sora) lies in 'creation and dialogue'. Based on human prompts, they can conjure high-level text, exquisite images, complex code, or realistic videos in seconds. Generative AI acts like a digital consultant with infinite creativity and knowledge, but its fatal flaw is a lack of 'proactivity'. It cannot decide when to work; it relies entirely on a 'human-in-the-loop' to continuously issue commands and click buttons to generate value.",
+          "The second phase introduces a qualitative leap: 'Agentic AI'. Scientists have endowed Generative AI with the capabilities of planning and action. Agentic systems are highly 'goal-oriented'. When given a macro task (e.g., 'Research competitors' Q3 financials and generate a slide deck'), the agent autonomously breaks the task into sub-steps, writes search queries, calls external API tools (like browsing the web, operating Excel, sending emails), and performs self-reflection and error correction along the way. Agentic AI has evolved from a passive 'answerer' to an independently operating 'virtual digital worker', massively unlocking automation potential.",
+          "The third phase materializes digital intelligence into 'Physical / Embodied AI'. When a powerful AI brain—equipped with multi-modal perception (vision, audio) and complex logical reasoning—is installed into RPA software, industrial robotic arms, drones, or humanoid robots (like Boston Dynamics), AI steps out of the screen. It begins to execute complex interactions within the physical, 3D world. The combination of these three will entirely upend human production: Generative AI provides comprehension, Agentic AI handles process planning, and Physical AI executes tasks in reality."
+        ],
+        m2_stat1: "Generative AI",
+        m2_stat1_desc: "Focuses on 'Creation'. Generates text/media from prompts, needing high human intervention.",
+        m2_stat2: "Agentic AI",
+        m2_stat2_desc: "Focuses on 'Action'. Goal-oriented, planning tasks and utilizing tools autonomously.",
+        m2_stat3: "Physical AI",
+        m2_stat3_desc: "Focuses on 'Physical Interaction'. Embeds AI brains into robotics to manipulate the real world.",
+        m2_terms: [
+          { front: "Generative AI", back: "Utilizes deep learning to learn patterns from data to create entirely new, original content (like articles, art, music) from scratch." },
+          { front: "Agentic AI", back: "An AI system possessing a degree of autonomy, capable of perceiving environments, planning logic, and executing continuous actions without constant human intervention." },
+          { front: "Embodied AI", back: "Emphasizes that intelligent systems must have a physical body (like a robot) to learn and execute tasks through direct interaction with the real physical world." },
+          { front: "Prompt Engineering", back: "The technical discipline of designing, optimizing, and fine-tuning text commands to guide AI models into producing the most accurate, high-quality, and formatted outputs." },
+          { front: "Human-in-the-loop (HITL)", back: "A system design pattern where human intervention (supervision, review, or final approval) is still required during AI decision-making or high-risk task execution." },
+          { front: "API Calling / Tool Use", back: "A critical capability of Agentic AI, allowing it to move beyond generating text to actively triggering external software interfaces (querying databases, sending alerts)." },
+          { front: "Self-Reflection", back: "The ability of advanced AI agents to autonomously verify the logic of their output or the correctness of their code, automatically fixing errors before final submission." },
+          { front: "Multi-modal Perception", back: "Moving beyond pure text; the AI system can simultaneously understand images, process audio, analyze video, and perform cross-media logical reasoning." }
+        ],
+        m2_q: [
+          { q: "What is the core strength and primary function of Generative AI?", opts: ["Precisely controlling physical automation lines in a factory", "Instantly creating entirely new text, images, or multimedia content based on human prompts", "Replacing traditional databases without any internet connection", "Serving as the low-level anti-collision system for self-driving cars"], ans: 1, exp: "The essence of Generative AI is 'creation'. By learning massive data distributions, it combines and generates plausible, highly creative new digital content." },
+          { q: "Which description most accurately describes the breakthrough characteristic of 'Agentic AI'?", opts: ["It can only answer multiple-choice questions and cannot understand long text", "It requires a human to manually click every button to proceed to the next step", "Given a macro goal, it autonomously breaks down steps, plans logic, and calls external software tools to complete the job", "It runs perfectly without needing any computational power whatsoever"], ans: 2, exp: "The massive breakthrough of Agentic AI is 'Autonomy'—translating the brain's text-based reasoning into actual system operations and workflow control." },
+          { q: "When an AI brain with powerful visual and language understanding is installed into a Boston Dynamics robot dog or a factory arm, what category of AI is this?", opts: ["Pure text Generative AI", "Physical AI / Embodied AI", "Traditional Relational Database (RDBMS)", "Cloud Object Storage"], ans: 1, exp: "Embodied AI (or Physical AI) refers to the integration of advanced AI algorithms with physical hardware, enabling it to perceive, understand, and manipulate the real 3D world." },
+          { q: "What does the 'Human-in-the-loop' design concept imply in current commercial AI applications?", opts: ["AI is flawless and absolutely no human participation is needed", "Humans must review, guide, or gatekeep the AI's workflow to prevent hallucinations or dangerous decisions", "Humans are locked in an infinite VR loop to be studied by AI", "The AI system is given absolute power to supervise and manage human employees"], ans: 1, exp: "Because current AI can still hallucinate or deviate from business logic, keeping human experts in the decision loop is a necessary safeguard for output quality and compliance." },
+          { q: "When an Agentic AI notices its generated code throws an error and automatically rewrites it, what key capability is it demonstrating?", opts: ["Multi-modal Perception", "Self-Reflection & Correction", "Robotic Control", "Hardware Cooling"], ans: 1, exp: "Advanced agentic systems are designed with critical thinking loops. They self-verify and iteratively fix errors before presenting the final result to the user." },
+          { q: "Why has 'Prompt Engineering' become so vital in the era of Generative AI?", opts: ["Because it's a mandatory skill for repairing computer hardware", "Because precise, structured text commands drastically reduce AI hallucinations and guide models to produce high-quality, formatted results", "Because governments mandate holding this certification to use the internet", "Because it allows AI models to run without consuming electricity"], ans: 1, exp: "An AI model is like a scholar with infinite knowledge but no direction. Prompt engineering is the most effective communication method to precisely extract the needed knowledge and format." },
+          { q: "What advantage does 'Multi-modal' perception give future AI agents?", opts: ["It limits the AI to processing only English and Chinese", "It breaks the text-only barrier, allowing AI to simultaneously read images, hear audio, and perform cross-media logical reasoning", "It allows the AI to display the exact same text on multiple monitors simultaneously", "It ensures the AI can be acquired by multiple tech companies at once"], ans: 1, exp: "Multimodality grants AI comprehensive sensory capabilities akin to humans, allowing it to analyze complex charts, parse video content, and respond to emotional cues in voice." },
+          { q: "If a company uses ChatGPT strictly as an 'advanced search engine' to look up data, which evolutionary stage of AI are they primarily stuck in?", opts: ["The Agentic AI stage", "The Physical AI stage", "The Generative AI (pure dialogue/assist) stage", "The autonomous vehicle stage"], ans: 2, exp: "Simple Q&A and content generation, lacking the ability to autonomously plan and call external tools to finish end-to-end tasks, still belongs to basic Generative AI assistance." }
+        ],
+
+        // Module 3 EN
+        m3_title: "Global Vision: 2025-2026 AI Trends",
+        m3_content: [
+          "Entering the 2025-2026 global AI battlefield, the focus has shifted away from the brute-force 'parameter size race'. While the ceiling of foundational models (like GPT successors or Gemini evolutions) continues to break new ground, the true commercial value and industry attention are rapidly pivoting towards the establishment of 'Agentic Ecosystems' and the collapse of 'Inference Costs'.",
+          "The current global AI landscape is driven by two immense forces. The first is dominated by infrastructure and model giants (Microsoft/OpenAI, Google, Anthropic, Meta). They control cutting-edge Artificial General Intelligence (AGI) R&D and provide enterprise-grade API compute power via massive cloud platforms (Azure, AWS, GCP). These giants are fiercely driving down API costs because Agentic AI, to complete a complex task, often requires calling the model dozens or hundreds of times to think and correct errors. Only when inference costs plummet, making the 'cost of thinking' near zero, does deploying agentic bots at scale become commercially viable.",
+          "The second force surges from the vibrant Open-Source community and agile startups. Powerful open-source models led by Meta's Llama series and France's Mistral have shattered tech monopolies. The rise of open-source allows large enterprises and government agencies, highly protective of data confidentiality, to deploy private AI on secure 'On-premises' servers, ensuring sensitive data never leaks. Simultaneously, this fuels the boom of 'Edge AI' and 'Small Language Models (SLMs)'. These highly targeted, smaller models can run entirely offline on smartphones, PCs, or IoT sensors, drastically cutting latency and cloud transmission costs.",
+          "Against this backdrop, 'Vertical AI' has become the new gold rush for corporate profitability. Rather than striving for an omniscient general model, industries like healthcare, law, and finance are utilizing high-quality proprietary data to fine-tune highly specialized agents. These Vertical AI agents frequently outperform non-fine-tuned, trillion-parameter models in specific tasks (like medical imaging diagnosis, complex cross-border compliance audits, or high-frequency trading risk monitoring). Future corporate competitiveness will hinge on who can fastest integrate cheap compute, open-source architecture, and their unique industry data moat."
+        ],
+        m3_stat1: "Infrastructure Giants",
+        m3_stat1_desc: "Control trillion-parameter models and cloud compute, defining the boundary of General AI.",
+        m3_stat2: "Open Source & Edge",
+        m3_stat2_desc: "Drive AI democratization, enabling secure on-prem deployment and low-latency edge computing.",
+        m3_stat3: "Vertical Agents",
+        m3_stat3_desc: "Combine proprietary industry data to create AI that outperforms general models in niche fields.",
+        m3_terms: [
+          { front: "Inference Cost", back: "The cost of compute and electricity required every time a trained model processes an input and generates an output. Its collapse is key to Agentic AI." },
+          { front: "SLM (Small Language Model)", back: "Models with smaller parameter counts (usually under a few billion), focused on specific tasks with low resource needs, ideal for endpoint edge devices." },
+          { front: "Vertical AI", back: "Deeply customized and fine-tuned AI systems designed exclusively for specific industries (like legal compliance, medical diagnostics, chip design)." },
+          { front: "Open-Source AI", back: "AI models (like the Llama series) whose code and neural network weights are publicly released, allowing free local deployment and modification." },
+          { front: "API Economy", back: "The business model where software services interact and exchange data via APIs. Agentic AI relies heavily on APIs to execute real-world tasks." },
+          { front: "Sovereign AI", back: "AI systems trained and controlled locally by nations or large institutions to ensure data security, national defense, and cultural alignment." },
+          { front: "On-premises Deployment", back: "Installing software or AI models on internal, physically owned servers without connecting to external public clouds, achieving maximum data security." },
+          { front: "Edge AI", back: "Moving AI models out of remote cloud data centers to run directly on 'edge' endpoint devices (like phones, cameras, factory machines) near the data source." }
+        ],
+        m3_q: [
+          { q: "What is the most attractive strategic advantage of open-source models (like Meta's Llama) for large enterprises and governments in 2025-2026?", opts: ["It forces users to subscribe to expensive public cloud services", "It allows deploying powerful models 'on-premises' (local private servers), ensuring top-tier trade secrets never leak", "Compute costs are hundreds of times more expensive than commercial paid APIs", "They run magically without needing any GPU compute hardware"], ans: 1, exp: "The greatest commercial appeal of open-source is 'absolute data control', allowing enterprises to bring powerful AI into closed, secure environments for private fine-tuning." },
+          { q: "Why is a massive drop in 'Inference Cost' critical for the widespread adoption of Agentic AI?", opts: ["Because Agentic AI often loops and calls the model dozens of times to plan and correct errors per task; cheap costs make this commercially viable", "Because hardware makers want to lose money for charity", "Because inference cost is inversely proportional to AI IQ; cheaper models are inherently smarter", "Because it entirely eliminates hacker vulnerabilities"], ans: 0, exp: "Agentic workflows (like AutoGPT) consume massive amounts of API calls in the background just to execute one user prompt. Cheap compute is a prerequisite for ROI." },
+          { q: "AI agents dedicated specifically to 'Medical Imaging Diagnostics' or 'High-Frequency Trading Compliance' fall under which industry categorization?", opts: ["Artificial General Intelligence (AGI)", "Vertical AI", "Blockchain Smart Contracts", "Quantum Algorithms"], ans: 1, exp: "Applications deeply optimized using high-quality closed data for specific industry pain points are known as Vertical AI. They often beat general models in their niche." },
+          { q: "Why have Small Language Models (SLMs) gained immense traction recently?", opts: ["Because their IQ has comprehensively surpassed trillion-parameter super models", "Because they use minimal resources and can run offline with ultra-low latency directly on edge devices like smartphones or PCs", "Because governments banned the development of large models", "Because they can only generate images, not text"], ans: 1, exp: "SLMs trade broad world knowledge for extreme execution efficiency and low hardware barriers, making them perfect for specific tasks and privacy-focused edge computing." },
+          { q: "What is the core motivation behind the rise of 'Sovereign AI'?", opts: ["Governments want to establish a single, unified global AI authority", "Nations and institutions want to train models locally to prevent core data leaks to foreign tech giants and ensure outputs align with local culture", "It's a term invented by tech companies to avoid paying taxes", "To grant AI systems legal citizenship status"], ans: 1, exp: "As AI becomes strategic infrastructure, nations and massive financial entities are investing heavily to build domestic models they can entirely control for security and cultural autonomy." },
+          { q: "Compared to calling a public cloud API, what is the absolute biggest advantage of 'On-premises Deployment' in the AI sector?", opts: ["Software updates are fastest and entirely maintenance-free", "Access to Microsoft or Google's latest unreleased model tech", "Data never travels over the external internet, satisfying the most extreme data privacy and compliance laws (e.g., military, top-tier medical)", "Hardware setup costs are practically zero"], ans: 2, exp: "While on-prem incurs massive hardware and maintenance costs, keeping data within private server rooms is a non-negotiable bottom line for organizations with highly sensitive secrets." },
+          { q: "What advantage primarily sustains the dominance of tech giants (like OpenAI, Google) in the AI field today?", opts: ["They release all their top-tier model source code completely for free", "They control unimaginably massive cloud compute clusters (tens of thousands of high-end GPUs) and the R&D capacity for frontier General AI models", "They force all startups to stop programming in Python", "They focus exclusively on small agricultural drones"], ans: 1, exp: "Training cutting-edge Frontier Models is an extremely 'capital-intensive' and 'compute-intensive' game, forming a massive moat that is nearly impossible for others to cross." },
+          { q: "How does the 'API Economy' empower Agentic AI?", opts: ["It allows AI to automatically mint crypto coins for profit", "By connecting to various software APIs (CRM, ERP, Email), Agentic AI gains the 'hands and feet' to actually execute actions in the digital world", "It forces humans to learn to write assembly language by hand", "It bans AI from connecting to any external software"], ans: 1, exp: "Generative AI is just a brain. The rich, standardized API ecosystem provides the interfaces needed for agents to read external data and issue commands to real-world systems." }
+        ],
+
+        // Module 4 EN (NEW)
+        m4_title: "Industry Adoption & Costs: Feasible Models",
+        m4_content: [
+          "Having grasped the sheer potential of Agentic AI, the most pressing question for enterprises is: 'How do we implement it, and how much will it cost?' In reality, AI transformation is not a game reserved solely for tech giants. Depending on the industry sector (Primary, Secondary, Tertiary) and company size (Large, SME, Micro/Solo), the deployment models, required resources, and expected ROI differ drastically.",
+          "Looking at industry sectors: In the 'Primary Industry (Agriculture/Mining)', AI agents integrate with drones and IoT sensors for precision crop monitoring, yield prediction, and automated irrigation. The focus is digitizing physical environments. In the 'Secondary Industry (Manufacturing/Construction)', agents seamlessly connect with ERP systems to assess supply chain risks, autonomously order materials, and partner with Vision AI for 24/7 high-precision defect detection, drastically reducing downtime. In the 'Tertiary Industry (Services/Finance/Retail)', highly fine-tuned AI agents handle complex multilingual customer service returns, while financial compliance agents scan contracts at a thousand times human speed to generate legal risk reports.",
+          "When dividing adoption strategies and costs by 'Enterprise Size': For 'Large Enterprises', who guard massive troves of sensitive data and complex global workflows, the path is typically 'On-premises Private Cloud Deployment' combined with 'Custom Open-Source Model Fine-Tuning'. They build dedicated AI Centers of Excellence (CoE) to develop 'Multi-Agent architectures' that coordinate cross-departmental work. Timelines run 6-12+ months, with initial infrastructure and R&D costs easily exceeding $300,000 to millions of USD, establishing a deep technological moat.",
+          "In contrast, 'Small and Medium Enterprises (SMEs)' are better suited for agile 'Hybrid Cloud architectures' and 'Commercial API Integrations'. By adopting mature enterprise AI platforms (like Microsoft Copilot for Enterprise) or utilizing RAG technology to let generic models read company wikis, they focus on automating existing CRM and operational flows. Deployment takes 3-6 months. Annual costs, including software licenses and external consulting, typically range from $15,000 to $100,000 USD, prioritizing fast, visible Return on Investment (ROI).",
+          "For 'Micro Enterprises and Solo Studios', the strategy is to fully embrace 'No-Code' and 'SaaS-based' AI agent tools (such as Zapier, Dify, or ChatGPT Teams). Without needing a single server, non-technical staff can drag-and-drop to create agents that filter lead emails, generate social media posts, and schedule publications automatically. This model deploys incredibly fast—often in 1-4 weeks—with very low costs, usually a few hundred dollars a month in subscriptions, yielding the output equivalent of hiring multiple full-time assistants."
+        ],
+        m4_stat1: "Large Enterprises",
+        m4_stat1_desc: "On-premise deployment, custom fine-tuning, multi-agent frameworks. High cost, deep moat.",
+        m4_stat2: "SMEs",
+        m4_stat2_desc: "Commercial APIs and RAG on company databases for rapid ops optimization. High short-term ROI.",
+        m4_stat3: "Micro/Solo",
+        m4_stat3_desc: "No-Code SaaS tools for rapid automation of daily marketing and admin. Agile and highly cost-effective.",
+        m4_terms: [
+          { front: "Primary Industry AI", back: "AI applications focused on Agriculture/Forestry/Mining. Combines drones, IoT, and vision to manage climate risks and automate crop environments." },
+          { front: "Secondary Industry AI", back: "AI applications in Manufacturing/Construction. Core uses include industrial defect detection, predictive maintenance, and intelligent supply chain scheduling." },
+          { front: "Tertiary Industry AI", back: "AI applications in Services/Finance/Retail. Massively utilizes NLP to provide high-end smart customer service, personalized marketing, and compliance audits." },
+          { front: "SaaS Agents", back: "Software as a Service agents. Off-the-shelf AI functionalities hosted by third parties. Companies pay a monthly subscription without managing underlying hardware." },
+          { front: "No-Code AI", back: "Tools providing intuitive graphical interfaces (drag-and-drop), allowing business staff with zero programming background to design and deploy automated AI workflows." },
+          { front: "ROI (Return on Investment)", back: "A financial metric comparing the capital cost invested in an AI project against the profit it generates (e.g., labor hours saved, revenue increased)." },
+          { front: "POC (Proof of Concept)", back: "Testing technical feasibility and expected benefits on a very small scale before committing massive capital to full-scale AI development." },
+          { front: "CoE (Center of Excellence)", back: "An elite, cross-departmental team inside large enterprises responsible for coordinating corporate AI strategy, technical standards, and promoting best practices." }
+        ],
+        m4_q: [
+          { q: "In Manufacturing (Secondary Industry), what classic application of Agentic AI combined with Computer Vision brings massive commercial value?", opts: ["Writing large volumes of advertising copy", "Executing 24/7 high-precision product defect detection and predictive equipment maintenance on the production line", "Automatically irrigating crops", "Handling phone complaints for product returns"], ans: 1, exp: "The biggest value of AI in manufacturing is ensuring yield rates and preventing downtime. Vision AI and predictive agents perfectly handle these highly consistent, fatigue-prone tasks." },
+          { q: "For a 'Micro Enterprise or Solo Studio' with limited resources, which AI adoption strategy is the most cost-effective and fastest to deploy?", opts: ["Spending millions on server-grade GPUs to train large models internally", "Hiring a top-tier team of algorithm scientists", "Fully embracing No-Code SaaS AI tools and automation platforms (like Zapier)", "Writing a proprietary neural network in C++ from scratch"], ans: 2, exp: "Micro enterprises should leverage ready-made, low-cost cloud subscription tools to automate tedious admin/marketing tasks, using extreme capital leverage to save massive time." },
+          { q: "When a massive multinational bank adopts Agentic AI, how do they typically deploy it to ensure strictly regulated client data never leaks?", opts: ["Uploading all client transaction data directly to the free, public ChatGPT website", "Fine-tuning open-source models and deploying them in completely isolated, 'On-premises' private cloud servers", "Hosting the servers on cheap foreign shared hosting providers", "Abandoning software entirely and returning to handwritten paper ledgers"], ans: 1, exp: "Facing strict regulatory oversight, massive financial firms must maintain absolute control over models and data, making isolated on-prem deployment and custom fine-tuning the only compliant path." },
+          { q: "When Small and Medium Enterprises (SMEs) undergo AI transformation, which core financial metric do they typically focus on achieving quickly to balance risk?", opts: ["Securing the #1 global market share", "The number of technical research papers published", "Fast, verifiable Return on Investment (ROI)", "Consuming the most server electricity possible"], ans: 2, exp: "SMEs lack the deep pockets of tech giants. They don't aim to develop foundational black-magic tech; they focus on solving immediate pain points for quick, visible ROI." },
+          { q: "To prevent sinking massive capital into a failing project during the early stages of AI adoption, what is the standard starting procedure?", opts: ["Forcing all global branches to launch the system simultaneously immediately", "Conducting a very small-scale Proof of Concept (POC) to verify technical feasibility", "Firing all employees immediately", "Throwing money at buying tons of supercomputer hardware"], ans: 1, exp: "A POC is the key step in controlling innovation risk. By testing on a small scale in a controlled environment, companies verify if the AI actually solves the business pain point cheaply." },
+          { q: "What is the core advantage of using AI agents in Finance/Services (Tertiary Industry) to scan tens of thousands of contracts for legal risks?", opts: ["The AI can change the font color of the contracts", "The AI scans contracts at speeds far beyond human lawyers and never fatigues, providing massive initial compliance auditing at a very low cost", "The AI can legally sign bankruptcy declarations on behalf of the company", "The AI will automatically destroy all contracts"], ans: 1, exp: "In knowledge-heavy tertiary industries, AI agents excel at processing massive text volumes, acting as 'Super Copilots' to drastically boost the efficiency of human auditors and lawyers." },
+          { q: "The rise of 'No-Code' AI tools has the most profound impact on which group within an enterprise?", opts: ["Senior low-level infrastructure engineers", "Sales, marketing, and ops staff with zero coding knowledge, allowing them to personally build automated AI workflows", "Hardware technicians responsible for fixing printers", "The company's external competitors"], ans: 1, exp: "No-Code tools shatter technical barriers, achieving 'AI Democratization'. Frontline non-technical staff who best understand business pain points can now become the creators of solutions." },
+          { q: "Which statement about large enterprises establishing an 'AI Center of Excellence (CoE)' is correct?", opts: ["It is an administrative unit responsible for buying office stationery", "It is an elite, cross-departmental organization that coordinates corporate AI strategy, enforces security standards, and promotes best practices", "It is an institution designed solely to punish employees who refuse to learn AI", "Large enterprises don't need a CoE because everyone naturally learns AI on their own"], ans: 1, exp: "To prevent departments from creating siloed, redundant, and insecure AI projects, large enterprises build CoEs to centralize technical standards, provide training, and guide structural change." }
+        ],
+
+        // Module 5 EN (Merged M4 & M5)
+        m5_title: "Benchmark: MIT Curriculum & Strategy",
+        m5_content: [
+          "To equip business leaders with a world-class strategic vision, this learning guide draws deep inspiration from the advanced curriculum of the MIT Professional Education course: 'Applied Agentic AI for Organizational Transformation'. The program is architected by tech titans Dr. Abel Sanchez (Executive Director of the MIT Geospatial Data Center) and Prof. John R. Williams (former Director of the MIT Auto-ID Lab). These professors don't just hold academic prestige in IoT, Big Data, and Exascale computing; they possess profound real-world battlefield experience solving extremely complex cybersecurity and systems architecture problems for giants like Microsoft, Ford, and the US Department of Defense.",
+          "The design philosophy of the MIT curriculum is fiercely pragmatic. The first half (Modules 1-4) focuses on building an unbreakable technical foundation for C-level decision-makers. Participants dissect the pros and cons of single-agent vs. 'Multi-Agent architectures', and learn how to seamlessly plug powerful AI systems into an enterprise's existing digital ecosystem using APIs. Crucially, for customer-facing systems, the course emphasizes 'Response-Tuning' to ensure AI empathy aligns perfectly with brand identity. Furthermore, it tackles the dark side of technology, diving deep into systemic cyber risks caused by Deepfakes, Prompt Injection attacks, and AI Hallucinations, teaching leaders how to erect resilient defense mechanisms.",
+          "However, brilliant technology generates zero actual business value if it fails to cross 'The Last Mile'. Therefore, the second half of the MIT course (Modules 5-8) pivots entirely towards practical deployment and executive strategy. It analyzes why so many innovative pilot projects stall—the core roadblock is rarely technical, but rather a lack of effective 'Change Management' and internal employee resistance. To overcome this, the curriculum advocates the 'Crawl-walk-run' progressive deployment strategy: starting with safe pilots in tightly controlled sandbox environments before gradually relaxing AI autonomy.",
+          "Finally, the course places extreme importance on Compliance and Governance. In a global business environment, AI data processing must strictly adhere to harsh privacy laws like the EU's GDPR or US HIPAA. Leaders must learn to strike a perfect balance between the speed of innovation and 'Guardrails'. Additionally, MIT champions the 'Beyond Online' collaborative learning methodology. Graduates not only earn Continuing Education Units (CEUs) but also unlock an exclusive global alumni network spanning elite professionals from 155 countries—a powerful strategic resource for leading your enterprise into the AI future."
+        ],
+        m5_stat1: "Tech & Ecosystem Integration",
+        m5_stat1_desc: "Master Multi-Agent architectures and APIs while building defenses against Deepfakes and Prompt Injection.",
+        m5_stat2: "Crossing The Last Mile",
+        m5_stat2_desc: "Overcome employee resistance with Change Management and deploy safely via the Crawl-walk-run strategy.",
+        m5_stat3: "Governance & Alumni Network",
+        m5_stat3_desc: "Erect strict GDPR guardrails and leverage the MIT global alumni network for lasting strategic support.",
+        m5_terms: [
+          { front: "Multi-Agent Architecture", back: "A robust system design where multiple specialized AI agents (e.g., a researcher, a coder, and a strict reviewer) collaborate to complete highly complex tasks." },
+          { front: "Deepfakes", back: "Highly realistic but entirely forged images, audio, or video generated by advanced AI, often posing severe identity theft and PR threats to enterprises." },
+          { front: "Crawl-walk-run Strategy", back: "A safe, phased approach for enterprise AI adoption: start with low-risk, highly supervised pilots (crawl), expand safely (walk), then grant full autonomy (run)." },
+          { front: "The Last Mile", back: "The most difficult phase of an AI project: taking a successful lab model and actually integrating it into rigid enterprise workflows while convincing employees to change habits." },
+          { front: "Guardrails", back: "Hard or soft rule restrictions placed on an AI system during deployment to prevent harmful outputs, data leaks, or unauthorized high-risk actions (like wiring company funds)." },
+          { front: "GDPR / HIPAA", back: "Extremely strict privacy laws (EU data protection and US healthcare, respectively). AI systems that mishandle protected data face devastating financial penalties." },
+          { front: "Response-Tuning", back: "Specifically adjusting a system's tone, empathy levels, and response boundaries—especially for external consumer-facing AI—to ensure it perfectly aligns with corporate brand image." },
+          { front: "Beyond Online", back: "MIT's educational philosophy that breaks away from passive video-watching, introducing high-interaction global networking, expert collaboration, and real-world project execution." }
+        ],
+        m5_q: [
+          { q: "What is the core advantage of the 'Multi-Agent Architecture' emphasized in the MIT curriculum?", opts: ["It allows AI models to run completely without electricity", "By having multiple specialized AIs collaborate, divide tasks, and cross-review each other, it drastically reduces single-model hallucinations and handles extreme logic complexity", "It reduces software storage space by 100x", "It is a retro architecture that only allows humans to type code manually"], ans: 1, exp: "Single models often err or drift off-topic. Multi-agent setups use 'reviewer agents' to check 'executor agents', massively boosting system reliability and output quality." },
+          { q: "Why do many innovative AI 'Pilot' projects fail catastrophically when pushed company-wide, a phenomenon known as 'The Last Mile' challenge?", opts: ["Because cloud computing servers suddenly crash globally", "Because of a lack of Change Management, employee resistance to new tech, and failure to integrate with legacy workflows", "Because AI models develop severe allergic reactions outside the lab", "Because executives think the AI user interface is ugly"], ans: 1, exp: "The biggest barrier to tech deployment is 'humans'. If employees fear replacement and resist the tool, or if it breaks existing KPI structures, the best tech becomes a wasted investment." },
+          { q: "To avoid devastating financial penalties when an AI analyzes behavior data of European users, multinational enterprises must build guardrails adhering to which privacy law?", opts: ["ISO 9001", "HIPAA (Health Insurance Portability and Accountability Act)", "GDPR (General Data Protection Regulation)", "CCPA (California Consumer Privacy Act)"], ans: 2, exp: "GDPR is the EU's ultra-strict data privacy regulation. Training or running AI on EU citizen data demands absolute compliance and implementation of the 'right to be forgotten'." },
+          { q: "What strategic meaning does the 'Crawl-walk-run' methodology hold when an organization adopts Agentic AI?", opts: ["Demanding engineers code faster over time", "A hardware purchasing order from low-end to high-end", "A progressive, steady strategy starting with low-risk, highly human-supervised pilots, expanding scope and relaxing AI autonomy only after safety is verified", "A new neural network compilation algorithm"], ans: 2, exp: "Faced with disruptive and potentially uncontrollable new technology, this is a pragmatic management strategy ensuring companies safely experiment within tolerable risk limits." },
+          { q: "In customer-facing scenarios (like 24/7 online smart customer service), which AI technical adjustment is highlighted by the course as critical to preserving customer experience?", opts: ["Increasing server cooling fan speeds", "Empathy setting and Response-Tuning, ensuring the AI's tone matches the brand and doesn't enrage frustrated customers", "Routinely deleting all historical chat logs", "Forcing the AI to only use complex legal jargon"], ans: 1, exp: "AI customer service is the face of the company. Without proper Response-Tuning, cold or rigid answers won't just fail to solve problems—they can ignite massive PR crises." },
+          { q: "As Agentic AI gains the autonomy to execute tasks (like sending emails or reading databases), what emerging attack vector must enterprise security teams prioritize defending against?", opts: ["Physical servers being struck by lightning", "Hackers hijacking the AI brain using 'Prompt Injection' attacks, forcing it to execute malicious commands or leak corporate secrets", "Hard drive capacities suddenly expanding", "Website CSS layouts breaking"], ans: 1, exp: "When AI is given 'hands and feet' to operate tools, preventing malicious users from bypassing security via cleverly crafted conversational commands (Prompt Injection) becomes the top cybersecurity challenge." },
+          { q: "Upon successfully completing this advanced online course from MIT Professional Education, what highly valuable long-term strategic resource do participants gain?", opts: ["Unlimited, free lifetime access to all OpenAI servers", "A free Boston Dynamics robot dog", "The ability to apply for CEUs and an invitation to an exclusive LinkedIn alumni network of elite professionals from 155 countries to expand high-level connections", "Guaranteed, test-free admission into MIT's undergraduate program"], ans: 2, exp: "MIT's 'Beyond Online' philosophy heavily emphasizes lifelong learning and the value of elite communities, providing CEU certification and a top-tier global network as a lasting strategic asset." },
+          { q: "What unique perspective do Dr. Abel Sanchez and Prof. John R. Williams bring to this MIT AI transformation course based on their backgrounds?", opts: ["They focus solely on pure philosophical ethics and never touch business practice", "They possess incredibly deep, battlefield-tested architectural experience applying 'Exascale computing' and 'IoT' to highly complex, real-world business scenarios (e.g., US DoD, global manufacturing)", "They primarily develop ad-pushing algorithms for social media", "They are chemists focused on biological weapons R&D"], ans: 1, exp: "Both professors are tech titans who serve as strategic advisors to global giants, ensuring the curriculum isn't just academically forward-thinking, but proven to survive the brutal realities of the corporate world." }
+        ],
+
+        // Module 6 EN
+        m6_title: "Dynamic Risk Lab: Agentic Deployment Simulator",
+        m6_content: [
+          "When actually deploying Agentic AI, top executives face an ultimate strategic paradox: How do you perfectly balance 'Autonomy' and 'Governance Guardrails'? This is the exact core dilemma this dynamic lab seeks to visualize. The entire value of Agentic AI lies in its ability to think and act autonomously. If you grant an AI extreme autonomy—allowing it to audit contracts, move funds, or reply to customers without human intervention—your enterprise's operational efficiency and innovation velocity will skyrocket exponentially.",
+          "However, the other side of the coin is the abyss of losing control. AI still hallucinates and remains vulnerable to external malicious Prompt Injection attacks. If you pair high autonomy with weak supervision and flimsy guardrails, your systemic risk explodes. It could trigger severe PR disasters, leak top-secret data, or cause massive financial losses. It’s akin to putting the world's most powerful engine in a hypercar but forgetting to install the brakes—crashing into the 'Danger Zone' is only a matter of time.",
+          "Conversely, if a corporate culture is overly paralyzed by fear, allowing legal and compliance departments to enforce draconian governance guardrails (e.g., requiring three layers of human managerial sign-off for every single sentence an AI drafts, or completely revoking its API internet access), the automation potential of Agentic AI is utterly castrated. In this scenario, the enterprise sits in an environment of absolute safety, but simultaneously falls into a 'Stagnation Zone', completely devoid of efficiency or innovation, wasting an incredibly expensive technological investment.",
+          "Exceptional AI leadership lies in finding the 'Optimal Zone' on this chart. This means enterprises must pursue extreme innovation velocity while utilizing advanced system architectures to absorb the accompanying risks. For instance, using 'Semantic Routers' to block malicious prompts, establishing strict API 'Rate Limiting', deploying a secondary AI solely to monitor the primary agent's behavioral anomalies in real-time, and seamlessly falling back to 'Human-in-the-loop' manual reviews the moment high-risk actions (like large money transfers) are triggered. Use the sliders below to experience this tightrope walk between innovation and control."
+        ],
+        m6_slider_auto: "Agent Autonomy:",
+        m6_slider_gov: "Governance/Guardrails:",
+        m6_metric_speed: "Innovation Velocity:",
+        m6_metric_risk: "Systemic Risk:",
+        m6_metric_status: "Project Status:",
+        m6_status_opt: "🎯 Optimal Zone (High Growth, Controlled)",
+        m6_status_risk: "⚠️ Danger Zone (Extreme Risk of Failure)",
+        m6_status_stag: "🐢 Stagnation Zone (Over-restricted, No ROI)",
+        m6_status_safe: "🛡️ Safe but Inefficient (Good for Crawl Phase)",
+        m6_terms: [
+          { front: "Autonomy", back: "The extent of permission granted to an AI system to autonomously reason, plan paths, and call external tools to complete tasks without constant human input or confirmation." },
+          { front: "Governance", back: "The strictness of technical restrictions, workflow review mechanisms, and regulatory compliance enforced by an organization to ensure AI safety and ethics." },
+          { front: "Optimal Zone", back: "The perfect strategic balance: granting AI enough freedom to achieve disruptive business efficiency while maintaining rock-solid monitoring networks to catch all potential risks." },
+          { front: "Semantic Router", back: "A smart guardrail technology that analyzes user prompts before they reach the core AI. If malicious intent or sensitive topics are detected, it instantly blocks or redirects the input." },
+          { front: "Rate Limiting", back: "A hard security mechanism preventing runaway AI. For example, restricting an agent to sending max 10 emails per minute, or capping automated fund transfers at $100." },
+          { front: "Anomaly Detection", back: "Using a secondary monitoring algorithm to analyze the AI agent's action logs 24/7 in real-time. If behavior deviates from normal business logic, it triggers alarms and forces a shutdown." },
+          { front: "Risk Appetite", back: "The maximum limit of AI errors or PR crises a company or its executive board is willing to tolerate in pursuit of potential innovation and high financial returns." },
+          { front: "Fallback Mechanism", back: "A safety downgrade system. When an AI agent encounters bizarre 'Edge Cases' it cannot handle or has low confidence, it safely and smoothly transfers control back to a human expert." }
+        ],
+        m6_q: [
+          { q: "In the simulator, what happens if you maximize 'Agent Autonomy' but minimize 'Governance Guardrails'?", opts: ["You enter the optimal zone for maximizing AI potential", "Innovation speed is extreme, but you fall into a highly dangerous zone, risking catastrophic security breaches or PR crises at any moment", "The system automatically goes to sleep due to a lack of human commands", "There is zero risk; this is the highly recommended setting"], ans: 1, exp: "High autonomy with low governance is like driving a hypercar with no brakes. An unchecked AI agent poses unpredictable and massive operational risks to the enterprise." },
+          { q: "If a company is overly fearful of risk and sets 'Governance Guardrails' to maximum while restricting 'Autonomy' to a bare minimum, what is the real commercial outcome?", opts: ["Maximization of ROI", "Perfect exploitation of AI potential with 100% guaranteed safety", "Falling into the stagnation zone, completely losing the automation efficiency value of AI, turning a massive investment into clunky word-processing software", "Triggering a severe remote hacking invasion"], ans: 2, exp: "Draconian restrictions (like needing 3 managers to approve every AI-generated ad copy) completely negate the speed advantage of the technology, resulting in a wasted investment." },
+          { q: "When planning a long-term AI roadmap, which ultimate state should exceptional executives strive for in the simulator?", opts: ["Always remaining in the absolutely safe but highly inefficient state", "Unconditionally pursuing maximum execution speed, completely ignoring all potential risks", "Granting the system high autonomy to unleash productivity while simultaneously building proportionally powerful, smart governance guardrails to reach the optimal sweet spot", "Banning all employees from using any AI"], ans: 2, exp: "Exceptional tech strategy doesn't avoid risk; it pursues extreme innovation and efficiency while building robust, non-intrusive system architectures and monitors to safely absorb that risk." },
+          { q: "During the initial 'Crawl' (Proof of Concept) phase of the 'Crawl-walk-run' strategy, which zone on the chart should the project most likely and appropriately sit in?", opts: ["Danger Zone (High Autonomy, Low Governance)", "Stagnation Zone (Zero value)", "Optimal Zone", "Safe but Inefficient (Restricted Autonomy, High Human Governance)"], ans: 3, exp: "In the early POC phase, companies don't yet know the AI's limits. Therefore, it is best practice to impose strict human monitoring and restrict AI permissions, slowly relaxing them as safety is proven." },
+          { q: "What is the primary function of establishing a 'Semantic Router' as part of the governance guardrails?", opts: ["To artificially increase the AI's computational delay so users think it is thinking deeply", "To intercept and semantically analyze user inputs before they trigger the core high-risk AI, instantly blocking malicious Prompt Injection attacks or sensitive words", "To upgrade internet bandwidth to 5G", "To force the AI to translate all text into French"], ans: 1, exp: "A semantic router acts as a highly effective frontline software firewall, filtering out dangerous or non-compliant prompt injections in milliseconds before they reach the main agent." },
+          { q: "When an AI agent is granted high-risk permissions like 'operating company financial accounts', which 'Hard Guardrail' governance mechanism is most critical?", opts: ["Requiring the AI to read an oath aloud before transferring funds", "Setting strict Rate Limiting and quotas, e.g., capping any single transaction at $50, freezing and requesting human review if exceeded", "Letting the AI dynamically decide today's currency exchange rate", "Lowering the server room's air conditioning temperature"], ans: 1, exp: "For scenarios involving real money, hard limits that cannot be bypassed by software logic—along with human intervention triggers—are the ultimate safety net against system crashes or hacks." },
+          { q: "What role does a 'Fallback Mechanism' play in a highly autonomous AI architecture?", opts: ["It allows the AI to fire underperforming human employees", "When the AI agent encounters bizarre Edge Cases it cannot solve or has low confidence in, it safely and smoothly hands control back to a human expert", "It automatically shuts down the computer to save electricity", "It makes the AI play music to soothe the customer"], ans: 1, exp: "A perfect system admits when the AI doesn't know what to do. A mature fallback mechanism ensures that when the process breaks, it doesn't cause a disaster, but gracefully seeks human intelligence." },
+          { q: "If an enterprise successfully sits in the 'Optimal Zone' on the chart, what does this indicate about their corporate AI culture?", opts: ["It is filled with fear, and no one dares to try new things", "It is blindly optimistic, handing over the company's highest secrets directly to open-source AIs", "It possesses high AI literacy, knowing how to unleash labor via automation while simultaneously maintaining robust security audits and ethical accountability systems", "It relies entirely on a single external cloud vendor"], ans: 2, exp: "The Optimal Zone isn't just a perfect technical parameter setting; it reflects that the corporate culture has maturely integrated the spirit of disruptive innovation with rigorous risk management." }
+        ],
+
+        date: "Version 2026.03.06",
+        copyright: "All rights reserved.",
+        architect: "Architect: Prof. Shihmin Lo"
+      }
+    };
+
+    // --- Component: Flip Card ---
+    const FlipCard = ({ front, back, t }) => {
+      const [isFlipped, setIsFlipped] = useState(false);
+      return (
+        <div 
+          className="relative w-full h-32 md:h-40 perspective cursor-pointer group my-2"
+          onClick={() => setIsFlipped(!isFlipped)}
+        >
+          <div className={`w-full h-full transition-transform duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
+            <div className="absolute w-full h-full backface-hidden bg-mit-red dark:bg-[#731524] text-white flex flex-col items-center justify-center p-4 rounded-xl shadow-md">
+              <span className="text-base md:text-lg font-serif font-bold text-center leading-snug">{front}</span>
+              <span className="mt-3 text-xs opacity-70 flex items-center"><IconShuffle size={12} className="mr-1"/>{t.flip_prompt}</span>
+            </div>
+            <div className="absolute w-full h-full backface-hidden rotate-y-180 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center p-3 md:p-5 rounded-xl border-2 border-mit-red shadow-md overflow-y-auto">
+              <p className="text-xs md:text-sm font-medium text-center leading-relaxed">{back}</p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // --- Component: Quiz Module ---
+    const ModuleQuiz = ({ questions, t, moduleId, onQuizSubmit }) => {
+      const [selectedIndices, setSelectedIndices] = useState([]);
+      const [answers, setAnswers] = useState({0: null, 1: null});
+      const [submitted, setSubmitted] = useState(false);
+
+      const initQuiz = () => {
+        // Randomly select 2 questions from the pool of 8
+        const indices = questions.map((_, i) => i).sort(() => 0.5 - Math.random()).slice(0, 2);
+        setSelectedIndices(indices);
+        setAnswers({0: null, 1: null});
+        setSubmitted(false);
+      };
+
+      useEffect(() => { initQuiz(); }, [moduleId]);
+
+      if (selectedIndices.length === 0) return null;
+      
+      const score = Object.keys(answers).filter(k => answers[k] === questions[selectedIndices[k]]?.ans).length;
+
+      const handleSubmit = () => {
+        setSubmitted(true);
+        if (onQuizSubmit) onQuizSubmit(moduleId, score, 2); 
+      };
+
+      return (
+        <div className="mt-12 bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-sm border-t-4 border-mit-red transition-colors">
+          <h3 className="text-xl font-serif font-bold mb-6 text-mit-red dark:text-rose-400 flex items-center">
+            <IconCheckCircle className="mr-2" size={20}/> {t.quiz_title}
+          </h3>
+          <div className="space-y-8">
+            {selectedIndices.map((qIdxOrigin, uiIdx) => {
+              const q = questions[qIdxOrigin];
+              return (
+                <div key={uiIdx} className="bg-slate-50 dark:bg-slate-700/50 p-5 rounded-xl border border-slate-200 dark:border-slate-600">
+                  <h4 className="text-base font-semibold mb-4 text-slate-800 dark:text-slate-100 leading-relaxed">{uiIdx + 1}. {q.q}</h4>
+                  <div className="space-y-3">
+                    {q.opts.map((opt, oIdx) => {
+                      const isSelected = answers[uiIdx] === oIdx;
+                      const isCorrect = oIdx === q.ans;
+                      let btnClass = "w-full text-left p-3 rounded-lg border transition-all text-sm leading-relaxed ";
+                      
+                      if (!submitted) {
+                        btnClass += isSelected ? "bg-mit-red text-white border-mit-red" : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-mit-red hover:shadow-sm";
+                      } else {
+                        if (isCorrect) btnClass += "bg-emerald-100 dark:bg-emerald-900/40 border-emerald-500 font-bold text-emerald-900 dark:text-emerald-100";
+                        else if (isSelected) btnClass += "bg-rose-100 dark:bg-rose-900/40 border-rose-500 text-rose-900 dark:text-rose-100 line-through opacity-70";
+                        else btnClass += "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 opacity-50";
+                      }
+                      return <button key={oIdx} onClick={() => !submitted && setAnswers({...answers, [uiIdx]: oIdx})} className={btnClass} disabled={submitted}>{opt}</button>;
+                    })}
+                  </div>
+                  {submitted && (
+                    <div className={`mt-5 p-4 rounded-lg text-sm flex items-start leading-relaxed ${answers[uiIdx] === q.ans ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-200 border border-emerald-100 dark:border-emerald-800' : 'bg-rose-50 text-rose-800 dark:bg-rose-900/20 dark:text-rose-200 border border-rose-100 dark:border-rose-800'}`}>
+                      <div className="mr-3 mt-0.5 shrink-0">{answers[uiIdx] === q.ans ? <IconCheckCircle size={18}/> : <IconAlertTriangle size={18}/>}</div>
+                      <div><strong className="block mb-1">{t.explanation}:</strong> {q.exp}</div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-4">
+            {!submitted ? (
+              <button onClick={handleSubmit} disabled={Object.values(answers).includes(null)} className="w-full sm:w-auto px-10 py-3 bg-mit-red text-white font-bold rounded-lg shadow-sm hover:bg-red-800 disabled:opacity-50 transition-colors">
+                {t.submit}
+              </button>
+            ) : (
+              <>
+                <div className="text-xl font-serif font-bold text-mit-red dark:text-rose-400">{t.score}: {score} / 2</div>
+                <button onClick={initQuiz} className="w-full sm:w-auto px-8 py-3 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold rounded-lg shadow-sm hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">{t.retry}</button>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    // --- Component: Interactive Lab (Agentic Deployment) ---
+    const AgenticSimulator = ({ t }) => {
+      const [autonomy, setAutonomy] = useState(5);
+      const [governance, setGovernance] = useState(5);
+
+      // Calculations
+      const speed = Math.max(0, (autonomy * 10) - (governance * 1.5));
+      const risk = Math.max(0, (autonomy * 10) - (governance * 8));
+      
+      let status = '';
+      let statusColor = '';
+      if (autonomy >= 7 && governance >= 7) {
+        status = t.m6_status_opt;
+        statusColor = "text-emerald-600 dark:text-emerald-400 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20";
+      } else if (autonomy > 5 && governance < 5) {
+        status = t.m6_status_risk;
+        statusColor = "text-rose-600 dark:text-rose-400 border-rose-500 bg-rose-50 dark:bg-rose-900/20";
+      } else if (autonomy < 5 && governance > 6) {
+        status = t.m6_status_stag;
+        statusColor = "text-slate-500 dark:text-slate-400 border-slate-400 bg-slate-50 dark:bg-slate-800";
+      } else {
+        status = t.m6_status_safe;
+        statusColor = "text-blue-600 dark:text-blue-400 border-blue-400 bg-blue-50 dark:bg-blue-900/20";
+      }
+
+      // Graph Coordinates (Map 1-10 to 0-300 px)
+      const padding = 30;
+      const size = 300;
+      const xPos = padding + ((autonomy - 1) / 9) * (size - 2*padding);
+      const yPos = size - padding - ((governance - 1) / 9) * (size - 2*padding);
+
+      return (
+        <div className="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 mt-8">
+          <div className="flex flex-col lg:flex-row gap-10 items-center">
+            
+            <div className="relative w-[300px] h-[300px] shrink-0 border-l-2 border-b-2 border-slate-400 dark:border-slate-500 bg-slate-50 dark:bg-slate-900/50 rounded-tr-xl">
+               {/* Background Zones */}
+               <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-emerald-200/30 dark:bg-emerald-500/10 rounded-tr-xl"></div> {/* Optimal */}
+               <div className="absolute bottom-0 right-0 w-1/2 h-1/2 bg-rose-200/30 dark:bg-rose-500/10"></div> {/* Danger */}
+               <div className="absolute top-0 left-0 w-1/2 h-full bg-slate-200/40 dark:bg-slate-500/10"></div> {/* Stagnation */}
+               
+               {/* Axis Labels */}
+               <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-500 whitespace-nowrap">Autonomy (Speed) →</div>
+               <div className="absolute top-1/2 -left-8 -translate-y-1/2 -rotate-90 text-xs font-bold text-slate-500 whitespace-nowrap">Governance (Safety) →</div>
+
+               {/* Plot Point */}
+               <div className="absolute w-5 h-5 bg-mit-red rounded-full shadow-[0_0_15px_rgba(163,31,52,0.9)] transition-all duration-300 transform -translate-x-1/2 -translate-y-1/2 border-2 border-white dark:border-slate-800" style={{ left: xPos, top: yPos }}></div>
+            </div>
+
+            <div className="w-full space-y-8">
+              <div>
+                <label className="flex justify-between text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">
+                  <span>{t.m6_slider_auto}</span> <span className="text-mit-red dark:text-rose-400 text-lg">{autonomy}/10</span>
+                </label>
+                <input type="range" min="1" max="10" step="1" value={autonomy} onChange={(e) => setAutonomy(parseFloat(e.target.value))} className="w-full accent-mit-red h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+              </div>
+              <div>
+                <label className="flex justify-between text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">
+                  <span>{t.m6_slider_gov}</span> <span className="text-blue-600 dark:text-blue-400 text-lg">{governance}/10</span>
+                </label>
+                <input type="range" min="1" max="10" step="1" value={governance} onChange={(e) => setGovernance(parseFloat(e.target.value))} className="w-full accent-blue-600 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-6">
+                <div className="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <div className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">{t.m6_metric_speed}</div>
+                  <div className="text-3xl font-black text-slate-800 dark:text-slate-100">{speed.toFixed(0)}</div>
+                </div>
+                <div className="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <div className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">{t.m6_metric_risk}</div>
+                  <div className={`text-3xl font-black ${risk > 60 ? 'text-rose-600 dark:text-rose-500' : 'text-slate-800 dark:text-slate-100'}`}>{risk.toFixed(0)}</div>
+                </div>
+              </div>
+
+              <div className={`p-5 rounded-xl border-l-4 transition-colors shadow-sm ${statusColor}`}>
+                <div className="text-xs opacity-80 uppercase font-bold tracking-wider mb-2">{t.m6_metric_status}</div>
+                <div className="font-bold text-xl">{status}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // --- Main App Component ---
+    function App() {
+      // Default to English and Dark Mode
+      const [lang, setLang] = useState('en');
+      const [isDark, setIsDark] = useState(true);
+      const [module, setModule] = useState(0);
+      const [menuOpen, setMenuOpen] = useState(false);
+      const [ttsState, setTtsState] = useState('idle');
+      const [studentInfo, setStudentInfo] = useState({ group: '', dept: '', id: '', name: '' });
+      const [analytics, setAnalytics] = useState({
+        time: Array(8).fill(0), 
+        clicks: Array(8).fill(0), 
+        quizCorrect: Array(8).fill(0),
+        quizTotal: Array(8).fill(0)
+      });
+      const contentRef = useRef(null);
+      const t = dict[lang];
+
+      useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [module]);
+
+      useEffect(() => {
+        if (module >= 8) return;
+        const timer = setInterval(() => {
+          setAnalytics(prev => {
+            const newTime = [...prev.time];
+            newTime[module] += 1;
+            return { ...prev, time: newTime };
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [module]);
+
+      const handleMainClick = () => {
+        if (module >= 8) return;
+        setAnalytics(prev => {
+          const newClicks = [...prev.clicks];
+          newClicks[module] += 1;
+          return { ...prev, clicks: newClicks };
+        });
+      };
+
+      const handleQuizSubmit = (modId, correct, total) => {
+        setAnalytics(prev => {
+          const newCorrect = [...prev.quizCorrect];
+          const newTotal = [...prev.quizTotal];
+          newCorrect[modId] += correct;
+          newTotal[modId] += total;
+          return { ...prev, quizCorrect: newCorrect, quizTotal: newTotal };
+        });
+      };
+
+      const handleExportCSV = () => {
+        if (!studentInfo.group || !studentInfo.dept || !studentInfo.id || !studentInfo.name) return;
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+        csvContent += "Date,Time,Group,Dept,StudentID,Name,Module,TimeSpent(s),Clicks,Correct,Answered,TotalQuestions,Accuracy(%)\n";
+        
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('zh-TW');
+        const timeStr = now.toLocaleTimeString('zh-TW');
+        
+        modulesList.slice(0, 7).forEach((m, idx) => {
+          const time = analytics.time[idx];
+          const clicks = analytics.clicks[idx];
+          const correct = analytics.quizCorrect[idx];
+          const answered = analytics.quizTotal[idx];
+          const acc = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+          const moduleTitle = m.title.replace(/,/g, '，');
+          const row = [dateStr, timeStr, studentInfo.group, studentInfo.dept, studentInfo.id, studentInfo.name, moduleTitle, time, clicks, correct, answered, 8, acc].join(",");
+          csvContent += row + "\n";
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `AI_Transformation_Analytics_${studentInfo.id}.csv`);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      };
+
+      useEffect(() => {
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }, [isDark]);
+
+      const handleTTS = (action) => {
+        if (!('speechSynthesis' in window)) return;
+        if (action === 'stop') { window.speechSynthesis.cancel(); setTtsState('idle'); return; }
+        if (action === 'pause') { window.speechSynthesis.pause(); setTtsState('paused'); return; }
+        if (action === 'play') {
+          if (ttsState === 'paused') { window.speechSynthesis.resume(); setTtsState('playing'); return; }
+          window.speechSynthesis.cancel();
+          
+          let textToRead = "";
+          if (module < 7) {
+            textToRead = t[`m${module}_title`] + "。 " + t[`m${module}_content`].join('。 ');
+          } else { textToRead = t.analytics_title + "。 " + t.analytics_desc; }
+
+          const utterance = new SpeechSynthesisUtterance(textToRead);
+          utterance.rate = 1.1; // Slightly faster for long texts
+          
+          const voices = window.speechSynthesis.getVoices();
+          if (lang === 'zh') {
+            // Priority: Taiwan-Yating -> Any zh-TW -> Any zh
+            const twVoice = voices.find(v => v.name.includes('Yating') || v.name.includes('Ya-Ting')) || 
+                            voices.find(v => v.lang.includes('zh-TW')) || 
+                            voices.find(v => v.lang.includes('zh'));
+            if (twVoice) utterance.voice = twVoice;
+          } else {
+            // Priority: British-Male -> Any en-GB -> Any en
+            const enVoice = voices.find(v => (v.lang === 'en-GB' || v.name.includes('British')) && v.name.includes('Male')) || 
+                            voices.find(v => v.lang === 'en-GB' || v.name.includes('British')) || 
+                            voices.find(v => v.lang.includes('en'));
+            if (enVoice) utterance.voice = enVoice;
+          }
+          utterance.onend = () => setTtsState('idle');
+          window.speechSynthesis.speak(utterance);
+          setTtsState('playing');
+        }
+      };
+
+      useEffect(() => { handleTTS('stop'); }, [module, lang]);
+      useEffect(() => {
+        if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {}; 
+        return () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
+      }, []);
+
+      const modulesList = [
+        { id: 0, title: t.nav_m0, icon: <IconTarget size={20} /> },
+        { id: 1, title: t.nav_m1, icon: <IconCpu size={20} /> },
+        { id: 2, title: t.nav_m2, icon: <IconLayers size={20} /> },
+        { id: 3, title: t.nav_m3, icon: <IconGlobe size={20} /> },
+        { id: 4, title: t.nav_m4, icon: <IconDollarSign size={20} /> },
+        { id: 5, title: t.nav_m5, icon: <IconBookOpen size={20} /> },
+        { id: 6, title: t.nav_m6, icon: <IconSliders size={20} /> },
+        { id: 7, title: t.nav_analytics, icon: <IconActivity size={20} /> },
+      ];
+
+      const renderAnalyticsDashboard = () => {
+        const totalTime = analytics.time.slice(0,7).reduce((a, b) => a + b, 0);
+        const totalClicks = analytics.clicks.slice(0,7).reduce((a, b) => a + b, 0);
+        const sumCorrect = analytics.quizCorrect.slice(0,7).reduce((a, b) => a + b, 0);
+        const sumTotal = analytics.quizTotal.slice(0,7).reduce((a, b) => a + b, 0);
+        const overallAcc = sumTotal > 0 ? Math.round((sumCorrect / sumTotal) * 100) : 0;
+        const maxTime = Math.max(...analytics.time.slice(0,7), 1);
+        const maxClicks = Math.max(...analytics.clicks.slice(0,7), 1);
+        const isFormValid = studentInfo.group && studentInfo.dept && studentInfo.id && studentInfo.name;
+
+        return (
+          <div className="space-y-8 animate-fade-in">
+            <h2 className="text-3xl md:text-4xl font-serif font-black text-mit-red dark:text-rose-400 border-b-2 border-slate-200 dark:border-slate-700 pb-4 flex items-center">
+              <IconActivity className="mr-4 text-mit-red dark:text-rose-400" size={36}/>
+              {t.analytics_title}
+            </h2>
+            <p className="text-lg text-slate-700 dark:text-slate-300 mb-8">{t.analytics_desc}</p>
+            
+            <div className="bg-slate-50 dark:bg-slate-900 p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm mb-8">
+              <h3 className="text-xl font-serif font-bold text-slate-800 dark:text-slate-200 mb-6">{t.analytics_form_title}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t.analytics_group}</label>
+                  <select value={studentInfo.group} onChange={e=>setStudentInfo({...studentInfo, group: e.target.value})} className="w-full p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-mit-red outline-none shadow-sm">
+                    <option value="">-- Select --</option>
+                    {t.group_options.map(g => <option key={g} value={g}>{g}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t.analytics_dept}</label>
+                  <input type="text" placeholder={t.analytics_dept_ph} value={studentInfo.dept} onChange={e=>setStudentInfo({...studentInfo, dept: e.target.value})} className="w-full p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-mit-red outline-none shadow-sm"/>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t.analytics_id}</label>
+                  <input type="text" placeholder={t.analytics_id_ph} value={studentInfo.id} onChange={e=>setStudentInfo({...studentInfo, id: e.target.value})} className="w-full p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-mit-red outline-none shadow-sm"/>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t.analytics_name}</label>
+                  <input type="text" placeholder={t.analytics_name_ph} value={studentInfo.name} onChange={e=>setStudentInfo({...studentInfo, name: e.target.value})} className="w-full p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-sm focus:ring-2 focus:ring-mit-red outline-none shadow-sm"/>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl border-l-4 border-mit-red shadow-sm flex flex-col justify-center transform hover:-translate-y-1 transition-transform">
+                <div className="text-sm text-slate-500 uppercase font-bold tracking-wider mb-2">{t.analytics_total_time}</div>
+                <div className="text-5xl font-serif font-black text-slate-800 dark:text-white">{totalTime}<span className="text-xl font-sans font-bold text-slate-400 ml-2">{t.analytics_sec}</span></div>
+              </div>
+              <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl border-l-4 border-mit-red shadow-sm flex flex-col justify-center transform hover:-translate-y-1 transition-transform">
+                <div className="text-sm text-slate-500 uppercase font-bold tracking-wider mb-2">{t.analytics_total_clicks}</div>
+                <div className="text-5xl font-serif font-black text-slate-800 dark:text-white">{totalClicks}<span className="text-xl font-sans font-bold text-slate-400 ml-2">{t.analytics_times}</span></div>
+              </div>
+              <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl border-l-4 border-mit-red shadow-sm flex flex-col justify-center transform hover:-translate-y-1 transition-transform">
+                <div className="text-sm text-slate-500 uppercase font-bold tracking-wider mb-2">{t.analytics_overall_acc}</div>
+                <div className="text-5xl font-serif font-black text-slate-800 dark:text-white">{sumTotal > 0 ? overallAcc : '--'}<span className="text-xl font-sans font-bold text-slate-400 ml-2">%</span></div>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden mt-8">
+              <div className="grid grid-cols-12 gap-4 p-5 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                <div className="col-span-12 md:col-span-4">{t.analytics_module}</div>
+                <div className="col-span-4 md:col-span-2">{t.analytics_time}</div>
+                <div className="col-span-4 md:col-span-2">{t.analytics_clicks}</div>
+                <div className="col-span-4 md:col-span-2">{t.analytics_acc}</div>
+                <div className="col-span-12 md:col-span-2 md:text-right text-slate-400">{t.analytics_correct_ans_total}</div>
+              </div>
+              
+              <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                {modulesList.slice(0, 7).map((m, idx) => {
+                  const time = analytics.time[idx];
+                  const clicks = analytics.clicks[idx];
+                  const correct = analytics.quizCorrect[idx];
+                  const answered = analytics.quizTotal[idx];
+                  const acc = answered > 0 ? Math.round((correct / answered) * 100) : null;
+                  
+                  return (
+                    <div key={idx} className="grid grid-cols-12 gap-4 p-5 items-center hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                      <div className="col-span-12 md:col-span-4 font-bold text-slate-800 dark:text-slate-200 truncate pr-2 flex items-center">
+                         <span className="opacity-50 mr-2">{m.icon}</span> {m.title}
+                      </div>
+                      <div className="col-span-4 md:col-span-2 flex items-center">
+                        <div className="w-10 text-right mr-3 text-sm font-mono font-medium text-slate-600 dark:text-slate-400">{time}s</div>
+                        <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden"><div className="h-full bg-mit-red" style={{width: `${(time / maxTime) * 100}%`}}></div></div>
+                      </div>
+                      <div className="col-span-4 md:col-span-2 flex items-center">
+                        <div className="w-8 text-right mr-3 text-sm font-mono font-medium text-slate-600 dark:text-slate-400">{clicks}</div>
+                        <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden"><div className="h-full bg-slate-400" style={{width: `${(clicks / maxClicks) * 100}%`}}></div></div>
+                      </div>
+                      <div className="col-span-4 md:col-span-2 flex items-center">
+                        {acc !== null ? (
+                          <><div className={`w-10 text-right mr-3 text-sm font-black ${acc >= 80 ? 'text-emerald-600' : 'text-rose-500'}`}>{acc}%</div><div className="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden"><div className={`h-full ${acc >= 80 ? 'bg-emerald-500' : 'bg-rose-500'}`} style={{width: `${acc}%`}}></div></div></>
+                        ) : <span className="text-sm text-slate-400 italic">{t.analytics_no_data}</span>}
+                      </div>
+                      <div className="col-span-12 md:col-span-2 md:text-right font-mono text-sm font-bold text-slate-500 dark:text-slate-400">
+                         {answered > 0 ? `${correct} / ${answered} / 8` : '--'}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-end bg-slate-50 dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-700">
+              {!isFormValid && <span className="text-sm text-rose-600 font-bold sm:mr-6 mb-4 sm:mb-0 flex items-center"><IconAlertTriangle size={18} className="mr-2"/> {t.analytics_fill_required}</span>}
+              <button onClick={handleExportCSV} disabled={!isFormValid} className="w-full sm:w-auto px-10 py-4 bg-mit-red text-white font-bold text-lg rounded-xl shadow-md hover:bg-red-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:-translate-y-0.5">
+                {t.analytics_export_csv}
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      const renderModuleContent = () => {
+        const fadeInClass = "animate-fade-in";
+        const currentMod = modulesList[module];
+
+        const Header = () => (
+          <h2 className="text-3xl md:text-4xl font-serif font-black text-mit-red dark:text-rose-400 border-b-2 border-slate-200 dark:border-slate-700 pb-4 flex items-center mb-8">
+            <span className="mr-4 opacity-80">{currentMod.icon}</span>
+            {currentMod.title}
+          </h2>
+        );
+
+        switch(module) {
+          case 0:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                <Header />
+                <div className="bg-slate-900 text-white p-6 md:p-8 rounded-2xl shadow-lg border-l-8 border-mit-red my-8 italic font-serif text-xl md:text-2xl leading-relaxed">
+                  {t.m0_content[3]}
+                </div>
+                {t.m0_content.slice(0, 3).map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+                
+                <h3 className="text-2xl font-bold font-serif text-slate-900 dark:text-white mt-12 mb-6 border-b border-slate-200 dark:border-slate-700 pb-2">新時代組織變革的 KSA 模型</h3>
+                <div className="grid md:grid-cols-3 gap-6">
+                  <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl border-t-4 border-mit-red shadow-sm hover:shadow-lg transition-all transform hover:-translate-y-1">
+                    <div className="text-2xl font-black text-mit-red dark:text-rose-400 mb-4">{t.m0_stat1}</div>
+                    <div className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">{t.m0_stat1_desc}</div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl border-t-4 border-mit-red shadow-sm hover:shadow-lg transition-all transform hover:-translate-y-1">
+                    <div className="text-2xl font-black text-mit-red dark:text-rose-400 mb-4">{t.m0_stat2}</div>
+                    <div className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">{t.m0_stat2_desc}</div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl border-t-4 border-mit-red shadow-sm hover:shadow-lg transition-all transform hover:-translate-y-1">
+                    <div className="text-2xl font-black text-mit-red dark:text-rose-400 mb-4">{t.m0_stat3}</div>
+                    <div className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">{t.m0_stat3_desc}</div>
+                  </div>
+                </div>
+                
+                <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m0_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m0_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 1:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                 <Header />
+                 {t.m1_content.map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+                 
+                 <div className="grid md:grid-cols-3 gap-6 mt-12">
+                  <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-all border border-slate-200 dark:border-slate-700">
+                    <IconCpu className="text-mit-red mb-4" size={40}/>
+                    <div className="text-xl font-black text-slate-900 dark:text-white mb-2">{t.m1_stat1}</div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">{t.m1_stat1_desc}</div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-all border border-slate-200 dark:border-slate-700">
+                    <IconLayers className="text-mit-red mb-4" size={40}/>
+                    <div className="text-xl font-black text-slate-900 dark:text-white mb-2">{t.m1_stat2}</div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">{t.m1_stat2_desc}</div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm hover:shadow-lg transition-all border border-slate-200 dark:border-slate-700">
+                    <IconGlobe className="text-mit-red mb-4" size={40}/>
+                    <div className="text-xl font-black text-slate-900 dark:text-white mb-2">{t.m1_stat3}</div>
+                    <div className="text-sm text-slate-600 dark:text-slate-400">{t.m1_stat3_desc}</div>
+                  </div>
+                 </div>
+
+                 <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m1_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m1_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 2:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                <Header />
+                {t.m2_content.map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+                
+                <h3 className="text-2xl font-bold font-serif text-slate-900 dark:text-white mt-12 mb-6 border-b border-slate-200 dark:border-slate-700 pb-2">AI 演進的核心維度</h3>
+                <div className="flex flex-col lg:flex-row gap-6">
+                  <div className="flex-1 bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 relative hover:shadow-xl transition-all">
+                    <div className="bg-slate-900 text-white p-8 relative z-10">
+                      <h3 className="text-2xl font-bold font-serif">{t.m2_stat1}</h3>
+                      <p className="text-sm text-rose-300 font-bold mt-2 tracking-wider">{t.m2_stat1_desc}</p>
+                    </div>
+                  </div>
+                  <div className="flex-1 bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 relative hover:shadow-xl transition-all transform lg:-translate-y-4">
+                    <div className="bg-mit-red text-white p-8 relative z-10">
+                      <h3 className="text-2xl font-bold font-serif">{t.m2_stat2}</h3>
+                      <p className="text-sm text-rose-200 font-bold mt-2 tracking-wider">{t.m2_stat2_desc}</p>
+                    </div>
+                  </div>
+                  <div className="flex-1 bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-700 relative hover:shadow-xl transition-all">
+                    <div className="bg-slate-900 text-white p-8 relative z-10">
+                      <h3 className="text-2xl font-bold font-serif">{t.m2_stat3}</h3>
+                      <p className="text-sm text-rose-300 font-bold mt-2 tracking-wider">{t.m2_stat3_desc}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m2_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m2_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 3:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                 <Header />
+                 {t.m3_content.map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+                 
+                 <div className="space-y-6 mt-12">
+                    <div className="flex flex-col md:flex-row bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-md transition">
+                      <div className="bg-slate-50 dark:bg-slate-900 w-full md:w-1/3 p-6 flex flex-col justify-center border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700">
+                        <IconGlobe className="text-mit-red mb-2" size={32}/>
+                        <h4 className="text-xl font-bold font-serif text-slate-900 dark:text-white">{t.m3_stat1}</h4>
+                      </div>
+                      <div className="w-full md:w-2/3 p-6 flex items-center text-base">{t.m3_stat1_desc}</div>
+                    </div>
+                    <div className="flex flex-col md:flex-row bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-md transition">
+                      <div className="bg-slate-50 dark:bg-slate-900 w-full md:w-1/3 p-6 flex flex-col justify-center border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700">
+                        <IconCpu className="text-mit-red mb-2" size={32}/>
+                        <h4 className="text-xl font-bold font-serif text-slate-900 dark:text-white">{t.m3_stat2}</h4>
+                      </div>
+                      <div className="w-full md:w-2/3 p-6 flex items-center text-base">{t.m3_stat2_desc}</div>
+                    </div>
+                    <div className="flex flex-col md:flex-row bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover:shadow-md transition">
+                      <div className="bg-slate-50 dark:bg-slate-900 w-full md:w-1/3 p-6 flex flex-col justify-center border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700">
+                        <IconTarget className="text-mit-red mb-2" size={32}/>
+                        <h4 className="text-xl font-bold font-serif text-slate-900 dark:text-white">{t.m3_stat3}</h4>
+                      </div>
+                      <div className="w-full md:w-2/3 p-6 flex items-center text-base">{t.m3_stat3_desc}</div>
+                    </div>
+                 </div>
+
+                 <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m3_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m3_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 4:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                <Header />
+                {t.m4_content.map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+                
+                <h3 className="text-2xl font-bold font-serif text-slate-900 dark:text-white mt-12 mb-6 border-b border-slate-200 dark:border-slate-700 pb-2">企業規模與導入策略矩陣</h3>
+                <div className="grid lg:grid-cols-3 gap-6">
+                   <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                     <h4 className="text-2xl font-black text-mit-red dark:text-rose-400 mb-4">{t.m4_stat1}</h4>
+                     <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-6">{t.m4_stat1_desc}</p>
+                     <ul className="text-sm space-y-3 font-medium">
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 高度資料隱私 (私有雲)</li>
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 建立卓越中心 (CoE)</li>
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 時程：6-12 個月以上</li>
+                     </ul>
+                   </div>
+                   <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                     <h4 className="text-2xl font-black text-mit-red dark:text-rose-400 mb-4">{t.m4_stat2}</h4>
+                     <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-6">{t.m4_stat2_desc}</p>
+                     <ul className="text-sm space-y-3 font-medium">
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 混合雲與 RAG 架構</li>
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 優化既有 ERP/CRM</li>
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 時程：3-6 個月</li>
+                     </ul>
+                   </div>
+                   <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                     <h4 className="text-2xl font-black text-mit-red dark:text-rose-400 mb-4">{t.m4_stat3}</h4>
+                     <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed mb-6">{t.m4_stat3_desc}</p>
+                     <ul className="text-sm space-y-3 font-medium">
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> SaaS 訂閱與 No-Code</li>
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 行銷與行政極速自動化</li>
+                       <li className="flex"><IconCheckCircle size={18} className="text-emerald-500 mr-2 shrink-0"/> 時程：1-4 週</li>
+                     </ul>
+                   </div>
+                </div>
+
+                <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m4_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m4_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 5:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                <Header />
+                {t.m5_content.map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+                
+                <h3 className="text-2xl font-bold font-serif text-slate-900 dark:text-white mt-12 mb-6 border-b border-slate-200 dark:border-slate-700 pb-2">MIT 策略部署架構</h3>
+                <div className="grid md:grid-cols-3 gap-6">
+                  <div className="bg-slate-50 dark:bg-slate-900 p-8 rounded-2xl border-t-4 border-slate-800 dark:border-slate-500 shadow-sm">
+                    <div className="text-xl font-black text-slate-900 dark:text-white mb-4">{t.m5_stat1}</div>
+                    <div className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">{t.m5_stat1_desc}</div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-900 p-8 rounded-2xl border-t-4 border-slate-800 dark:border-slate-500 shadow-sm">
+                    <div className="text-xl font-black text-slate-900 dark:text-white mb-4">{t.m5_stat2}</div>
+                    <div className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">{t.m5_stat2_desc}</div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-900 p-8 rounded-2xl border-t-4 border-slate-800 dark:border-slate-500 shadow-sm">
+                    <div className="text-xl font-black text-slate-900 dark:text-white mb-4">{t.m5_stat3}</div>
+                    <div className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">{t.m5_stat3_desc}</div>
+                  </div>
+                </div>
+
+                <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m5_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m5_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 6:
+            return (
+              <div className={`space-y-6 text-lg leading-loose text-slate-700 dark:text-slate-300 ${fadeInClass}`}>
+                 <Header />
+                 {t.m6_content.map((p, i) => <p key={i} className="mb-6">{p}</p>)}
+
+                 <div className="mt-12">
+                  <AgenticSimulator t={t} />
+                 </div>
+
+                 <div className="mt-12">
+                  <h3 className="text-xl font-bold font-serif uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-6">{t.key_terms}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {t.m6_terms.map((term, i) => <FlipCard key={i} front={term.front} back={term.back} t={t} />)}
+                  </div>
+                </div>
+                <ModuleQuiz questions={t.m6_q} t={t} moduleId={module} onQuizSubmit={handleQuizSubmit} />
+              </div>
+            );
+          case 7: return renderAnalyticsDashboard();
+          default: return null;
+        }
+      };
+
+      return (
+        <div className={`min-h-screen bg-[#f8f9fa] dark:bg-[#121212] font-sans selection:bg-mit-red selection:text-white dark:selection:bg-mit-red transition-colors duration-300 ${isDark ? 'dark' : ''}`}>
+          
+          {menuOpen && <div className="fixed inset-0 bg-black/50 z-40 transition-opacity backdrop-blur-sm" onClick={() => setMenuOpen(false)} />}
+
+          <header className="bg-white dark:bg-slate-900 text-slate-800 dark:text-white sticky top-0 z-50 shadow-sm border-b border-slate-200 dark:border-slate-800 transition-colors h-16">
+            <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+              
+              <div className="flex items-center space-x-4">
+                <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors relative z-50" onClick={() => setMenuOpen(!menuOpen)}>
+                  {menuOpen ? <IconX size={24} /> : <IconMenu size={24} />}
+                </button>
+                <div className="cursor-pointer group flex items-center" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+                  <div className="w-8 h-8 bg-mit-red flex items-center justify-center text-white font-serif font-bold text-xl mr-3 group-hover:bg-red-800 transition-colors shadow-sm rounded-sm">
+                    A
+                  </div>
+                  <div className="hidden sm:block">
+                    <h1 className="text-lg font-serif font-bold leading-tight tracking-tight text-slate-900 dark:text-white group-hover:text-mit-red transition-colors">{t.title}</h1>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex items-center space-x-2 md:space-x-4">
+                <div className="hidden sm:flex items-center bg-slate-50 dark:bg-slate-800 rounded-full px-3 py-1.5 mr-2 border border-slate-200 dark:border-slate-700 shadow-inner">
+                  <span className="text-xs font-bold uppercase mr-3 ml-2 opacity-60 tracking-wider">{t.audio_read}</span>
+                  {ttsState !== 'playing' ? (
+                    <button onClick={() => handleTTS('play')} className="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded-full text-mit-red dark:text-rose-400 transition shadow-sm"><IconPlay size={16} fill="currentColor"/></button>
+                  ) : (
+                    <button onClick={() => handleTTS('pause')} className="p-1.5 bg-white dark:bg-slate-700 rounded-full text-mit-red dark:text-rose-400 transition shadow-sm"><IconPause size={16} fill="currentColor"/></button>
+                  )}
+                  <button onClick={() => handleTTS('stop')} className="p-1.5 ml-1 hover:bg-white dark:hover:bg-slate-700 rounded-full text-slate-500 transition shadow-sm"><IconSquare size={16} fill="currentColor"/></button>
+                </div>
+
+                <button onClick={() => setIsDark(!isDark)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-600 dark:text-slate-300">
+                  {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
+                </button>
+
+                <button onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} className="flex items-center bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-4 py-2 rounded-full text-sm font-bold transition-all border border-slate-300 dark:border-slate-600 shadow-sm hover:shadow">
+                  <IconGlobe size={16} className="mr-2 text-mit-red dark:text-rose-400" />
+                  {lang === 'zh' ? 'EN' : '中文'}
+                </button>
+              </div>
+            </div>
+            <div className="h-1 bg-slate-100 dark:bg-slate-800 w-full absolute bottom-0 left-0">
+              <div className="h-full bg-mit-red transition-all duration-500 ease-out" style={{ width: `${(module / 7) * 100}%` }}></div>
+            </div>
+          </header>
+
+          <div className="max-w-7xl mx-auto px-4 py-8 relative flex flex-col md:flex-row gap-8 min-h-[calc(100vh-6rem)]">
+            <div className="fixed inset-x-0 top-20 z-50 pointer-events-none px-4 flex justify-center">
+              <div className="w-full max-w-7xl relative">
+                <div className={`absolute top-0 left-0 pointer-events-auto w-full sm:w-80 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transition-all duration-300 ease-out origin-top overflow-hidden ${menuOpen ? 'opacity-100 scale-y-100 max-h-[85vh]' : 'opacity-0 scale-y-95 max-h-0 border-transparent'}`}>
+                  <div className="p-5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 font-serif font-black text-mit-red dark:text-rose-400 tracking-widest uppercase text-sm flex justify-between items-center">
+                    {t.nav_modules}
+                    <button className="text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700" onClick={() => setMenuOpen(false)}><IconX size={20}/></button>
+                  </div>
+                  <nav className="flex flex-col py-3 overflow-y-auto max-h-[calc(85vh-4rem)]">
+                    {modulesList.map((m) => (
+                      <button key={m.id} onClick={() => { setModule(m.id); setMenuOpen(false); }} className={`flex items-center w-full text-left px-6 py-4 text-sm font-bold transition-all border-l-4 ${module === m.id ? 'bg-slate-50 dark:bg-slate-800/50 border-mit-red text-mit-red dark:text-white shadow-inner' : 'border-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/30 hover:text-slate-900 dark:hover:text-slate-200'}`}>
+                        <span className={`mr-4 ${module === m.id ? 'text-mit-red dark:text-rose-400' : 'opacity-40'}`}>{m.icon}</span>
+                        {m.title}
+                      </button>
+                    ))}
+                  </nav>
+                </div>
+              </div>
+            </div>
+
+            <main className="flex-1 min-w-0 pb-12 transition-all duration-300" onClick={handleMainClick}>
+              <div className="sm:hidden flex items-center bg-white dark:bg-slate-800 rounded-2xl px-5 py-3 mb-8 shadow-sm border border-slate-200 dark:border-slate-700 justify-between">
+                 <span className="text-sm font-bold text-slate-600 dark:text-slate-300 flex items-center uppercase tracking-wider"><IconGlobe size={18} className="mr-2 opacity-50"/> {t.audio_read}</span>
+                 <div className="flex space-x-3">
+                  {ttsState !== 'playing' ? (
+                    <button onClick={() => handleTTS('play')} className="p-2 bg-rose-50 dark:bg-rose-900/20 rounded-full text-mit-red dark:text-rose-400 shadow-sm"><IconPlay size={18} fill="currentColor"/></button>
+                  ) : (
+                    <button onClick={() => handleTTS('pause')} className="p-2 bg-mit-red text-white rounded-full shadow-sm"><IconPause size={18} fill="currentColor"/></button>
+                  )}
+                  <button onClick={() => handleTTS('stop')} className="p-2 bg-slate-100 dark:bg-slate-700 rounded-full text-slate-500 shadow-sm"><IconSquare size={18} fill="currentColor"/></button>
+                 </div>
+              </div>
+
+              <div ref={contentRef} className="scroll-mt-24">{renderModuleContent()}</div>
+              
+              <div className="mt-16 flex flex-col-reverse sm:flex-row justify-between items-center pt-8 border-t border-slate-300 dark:border-slate-700 gap-4">
+                <button onClick={() => setModule(Math.max(0, module - 1))} disabled={module === 0} className="w-full sm:w-auto px-8 py-4 rounded-xl font-serif font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:text-mit-red dark:hover:text-rose-400 hover:border-mit-red disabled:opacity-0 transition-all flex items-center justify-center uppercase tracking-wider text-sm shadow-sm">
+                  ← {t.nav_prev}
+                </button>
+                <button onClick={() => setModule(Math.min(7, module + 1))} disabled={module === 7} className="w-full sm:w-auto px-10 py-4 bg-mit-red text-white font-serif font-bold hover:bg-red-800 disabled:opacity-0 transition-all transform hover:-translate-y-0.5 flex items-center justify-center uppercase tracking-wider text-sm shadow-md rounded-xl">
+                  {t.nav_next} <IconArrowRight size={18} className="ml-3" />
+                </button>
+              </div>
+            </main>
+          </div>
+
+          <footer className="bg-slate-900 text-slate-400 border-t border-slate-800">
+            <div className="max-w-7xl mx-auto px-4 h-8 flex justify-between items-center text-[10px] sm:text-xs font-medium">
+              <div className="flex items-center space-x-3">
+                <span className="truncate">{t.date} | {t.copyright}</span>
+              </div>
+              <div className="flex items-center space-x-4">
+                <a href="https://www.ibs.ncnu.edu.tw/index.php/faculty/tenured-professor/299-smlo" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors truncate hidden sm:inline border-b border-transparent hover:border-white pb-0.5">
+                  {t.architect}
+                </a>
+                <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center uppercase tracking-widest hover:text-white transition-colors border-l border-slate-700 pl-4 h-6">
+                  <IconChevronUp size={14} className="mr-1" /> <span className="hidden sm:inline">TOP</span>
+                </button>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
